@@ -1255,3 +1255,138 @@ weeks[12].labHtml = `<div class="week13-lab">
 weeks[12].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Esta semana entendí la diferencia entre construir vistas HTML y construir una API. Con DRF el servidor ya no devuelve HTML sino datos que cualquier cliente puede consumir. El concepto de serialización como puente entre el modelo y el JSON fue el más importante de la semana.</p><h3>¿Cómo lo aprendí?</h3><p>El laboratorio de sistema web backend me mostró el flujo completo: modelo → serializer → viewset → router → endpoint listo para consumir. Ver cómo ViewSet + Router generan seis endpoints en pocas líneas dejó claro por qué DRF es el estándar para APIs con Django.</p>`;
 weeks[12].reflectionConfirmed = true;
 
+
+// Semana 14: Microservicios, Docker y Contenedorización.
+weeks[13].theory = `
+<section class="lesson-block"><h3>Monolito vs Microservicios</h3><p>Una arquitectura <strong>monolítica</strong> agrupa toda la lógica (UI, autenticación, productos, pedidos, pagos) en un único proyecto y deploy. Los <strong>microservicios</strong> dividen esa lógica en servicios pequeños e independientes, cada uno con su propia responsabilidad, base de datos y ciclo de deploy.</p>
+<div class="theory-table"><table><thead><tr><th>Aspecto</th><th>Monolito</th><th>Microservicios</th></tr></thead><tbody>
+<tr><td>Deploy</td><td>Un único deploy de todo</td><td>Deploy independiente por servicio</td></tr>
+<tr><td>Escalado</td><td>Se escala toda la app</td><td>Se escala solo el servicio que lo necesita</td></tr>
+<tr><td>Fallo</td><td>Un bug puede tirar todo</td><td>El fallo queda aislado al servicio afectado</td></tr>
+<tr><td>Tecnología</td><td>Un solo stack</td><td>Cada servicio puede usar el stack más adecuado</td></tr>
+<tr><td>Complejidad</td><td>Baja al inicio</td><td>Alta: red, consistencia, infraestructura</td></tr>
+<tr><td>Latencia</td><td>Llamadas en memoria</td><td>Llamadas HTTP o mensajes entre servicios</td></tr>
+</tbody></table></div></section>
+
+<section class="lesson-block"><h3>Arquitectura con API Gateway</h3><p>El <strong>API Gateway</strong> actúa como punto de entrada único para todos los clientes. Enruta cada petición al microservicio correcto y centraliza autenticación, logging y rate limiting. Cada servicio tiene su propia base de datos (<em>Database per Service</em> pattern), lo que garantiza autonomía e independencia de deploy.</p>
+<div class="theory-table"><table><thead><tr><th>Componente</th><th>Rol</th></tr></thead><tbody>
+<tr><td>Cliente (React / Mobile)</td><td>Envía todas las peticiones al gateway</td></tr>
+<tr><td>API Gateway</td><td>Autentica, enruta y registra; es el único punto expuesto</td></tr>
+<tr><td>Auth Service (:8001)</td><td>Gestiona usuarios, tokens JWT y permisos</td></tr>
+<tr><td>Product Service (:8002)</td><td>CRUD de productos con su propia DB</td></tr>
+<tr><td>Order Service (:8003)</td><td>Gestiona pedidos; consulta stock al Product Service</td></tr>
+<tr><td>Notification Service (:8004)</td><td>Envía correos y notificaciones de forma asíncrona</td></tr>
+</tbody></table></div></section>
+
+<section class="lesson-block"><h3>Comunicación entre Servicios</h3><p>Los servicios pueden comunicarse de forma <strong>síncrona</strong> (REST/HTTP — espera respuesta inmediata) o <strong>asíncrona</strong> (mensajes via RabbitMQ/Kafka — desacoplado y más resiliente ante fallos).</p>
+<pre><code># Síncrona — Order Service llama a Product Service
+import requests
+
+def verificar_stock(product_id):
+    resp = requests.get(
+        f"http://product-service:8002"
+        f"/api/products/{product_id}/"
+    )
+    return resp.json()["stock"] &gt; 0
+
+# Si Product Service cae, Order Service también falla → acoplamiento</code></pre>
+<div class="theory-table"><table><thead><tr><th>Tipo</th><th>Protocolo</th><th>Ventaja</th><th>Desventaja</th></tr></thead><tbody>
+<tr><td><strong>Síncrona</strong></td><td>REST / HTTP</td><td>Simple, respuesta inmediata</td><td>Acoplamiento; si falla el destino, falla el origen</td></tr>
+<tr><td><strong>Asíncrona</strong></td><td>RabbitMQ / Kafka</td><td>Desacoplado, resiliente</td><td>Consistencia eventual, más complejo de depurar</td></tr>
+</tbody></table></div></section>
+
+<section class="lesson-block"><h3>Contenedores con Docker</h3><p>Docker empaqueta cada microservicio con todas sus dependencias en una <strong>imagen reproducible</strong>. <code>docker compose</code> permite levantar todos los servicios con un solo comando durante el desarrollo.</p>
+<pre><code># Dockerfile (multi-stage para imagen más ligera y segura)
+FROM python:3.11-slim AS builder
+COPY requirements.txt .
+RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
+
+FROM python:3.11-slim AS runtime
+RUN groupadd --system app && useradd --system --gid app app
+COPY --from=builder /wheels /wheels
+RUN pip install --no-cache /wheels/*
+COPY --chown=app:app . /app
+WORKDIR /app
+USER app              # nunca correr como root
+EXPOSE 8000
+CMD ["gunicorn", "product_service.wsgi:application", "--bind", "0.0.0.0:8000"]
+
+# docker-compose.yml
+services:
+  db:
+    image: postgres:15-alpine
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+  web:
+    build: .
+    env_file: .env
+    ports: ["8000-8001:8000"]
+    depends_on:
+      db:
+        condition: service_healthy</code></pre>
+<div class="theory-table"><table><thead><tr><th>Comando</th><th>Función</th></tr></thead><tbody>
+<tr><td><code>docker compose up -d --build</code></td><td>Construye imágenes y levanta los servicios en segundo plano</td></tr>
+<tr><td><code>docker compose ps</code></td><td>Lista los servicios y su estado (healthy / starting)</td></tr>
+<tr><td><code>docker compose exec web python manage.py migrate</code></td><td>Ejecuta un comando dentro del contenedor <em>web</em></td></tr>
+<tr><td><code>docker compose up -d --scale web=2</code></td><td>Escala el servicio <em>web</em> a 2 réplicas</td></tr>
+<tr><td><code>docker stats --no-stream</code></td><td>Muestra el uso de CPU y memoria de los contenedores</td></tr>
+</tbody></table></div></section>
+
+<section class="lesson-block"><h3>Orquestación con Kubernetes</h3><p>Kubernetes administra contenedores en producción. Define <strong>Pods</strong> (instancias), <strong>Deployments</strong> (réplicas) y <strong>Services</strong> (acceso a red) mediante archivos YAML declarativos.</p>
+<div class="theory-table"><table><thead><tr><th>Recurso</th><th>Rol</th></tr></thead><tbody>
+<tr><td><strong>Pod</strong></td><td>Unidad mínima: uno o más contenedores con recursos compartidos</td></tr>
+<tr><td><strong>Deployment</strong></td><td>Define cuántas réplicas de un Pod deben estar corriendo</td></tr>
+<tr><td><strong>Service</strong></td><td>Expone un Deployment con una IP estable para comunicación interna o externa</td></tr>
+<tr><td><strong>HPA</strong></td><td>Horizontal Pod Autoscaler: escala réplicas automáticamente según carga</td></tr>
+</tbody></table></div>
+<pre><code># deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    spec:
+      containers:
+        - name: auth
+          image: auth-service:latest
+          ports:
+            - containerPort: 8000</code></pre></section>
+
+<section class="lesson-block"><h3>Seguridad, Monitoreo y Escalado</h3><p>En producción cada microservicio debe protegerse, publicar métricas y poder escalar horizontalmente según la demanda.</p>
+<div class="theory-table"><table><thead><tr><th>Área</th><th>Herramienta / Práctica</th><th>Propósito</th></tr></thead><tbody>
+<tr><td rowspan="4"><strong>Seguridad</strong></td><td>JWT Tokens</td><td>Autenticación sin estado entre servicios</td></tr>
+<tr><td>API Keys</td><td>Identificar al cliente que consume el servicio</td></tr>
+<tr><td>Rate limiting</td><td>Limitar peticiones por IP o usuario</td></tr>
+<tr><td>HTTPS / TLS</td><td>Cifrar comunicación entre servicios</td></tr>
+<tr><td rowspan="4"><strong>Monitoreo</strong></td><td>Prometheus</td><td>Recolección de métricas (CPU, latencia, errores)</td></tr>
+<tr><td>Grafana</td><td>Visualización de métricas en dashboards</td></tr>
+<tr><td>ELK Stack</td><td>Logs centralizados (Elasticsearch + Logstash + Kibana)</td></tr>
+<tr><td><code>/health</code> endpoint</td><td>Permite que Docker y K8s detecten si el servicio está vivo</td></tr>
+<tr><td rowspan="4"><strong>Escalado</strong></td><td>Horizontal</td><td>Más réplicas del mismo servicio</td></tr>
+<tr><td>Vertical</td><td>Más CPU/RAM al contenedor</td></tr>
+<tr><td>Auto-scaling (HPA)</td><td>K8s escala automáticamente según carga</td></tr>
+<tr><td>Load balancer</td><td>Distribuye el tráfico entre réplicas</td></tr>
+</tbody></table></div></section>
+`;
+
+weeks[13].labHtml = `<div class="week14-lab">
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 14 · INFORME</p><h3>Contenedorización de Aplicaciones Django con Docker</h3><p>Práctica individual de cinco pasos para contenerizar una API Django con Docker, Docker Compose, buenas prácticas de seguridad y despliegue local con escalado a dos réplicas.</p></section>
+
+<section class="lesson-block"><h3>Práctica 1 (individual): API Django en Docker + PostgreSQL</h3><p>Proyecto <code>product_service</code> con app <code>api</code> (modelo <code>Product</code>, <code>ProductSerializer</code>, <code>ProductViewSet</code> CRUD en <code>/api/products/</code>) contenedorizado con Dockerfile multi-stage, Docker Compose y PostgreSQL 15-alpine.</p>
+<ul>
+<li><strong>Paso 1 — Proyecto Django con API REST:</strong> modelo <code>Product</code> (nombre, precio, stock, categoría, fecha). La base de datos se elige por variables de entorno: PostgreSQL si existe <code>POSTGRES_DB</code>, SQLite para prueba local. 5 productos cargados con <code>loaddata</code>. API verificada con <code>runserver</code> antes de dockerizar.</li>
+<li><strong>Paso 2 — Dockerfile optimizado:</strong> build multi-stage (<code>builder</code> compila wheels, <code>runtime</code> solo los instala). Imagen base <code>python:3.11-slim</code>. Usuario sin privilegios <code>app</code> creado con <code>groupadd</code>/<code>useradd</code>. <code>HEALTHCHECK</code> con Python + <code>urllib</code> (la imagen slim no incluye <code>curl</code>). <code>CMD</code> levanta <code>gunicorn</code> con 2 workers y <code>--graceful-timeout 30</code>. Archivos estáticos servidos con <strong>WhiteNoise</strong> (solución a errores 404 en <code>/static/</code> con <code>DEBUG=False</code>).</li>
+<li><strong>Paso 3 — Docker Compose:</strong> dos servicios en red interna <code>backend</code>: <code>db</code> (<code>postgres:15-alpine</code>, healthcheck con <code>pg_isready</code>, sin puertos expuestos al host, volumen <code>pgdata</code>) y <code>web</code> (construida desde el Dockerfile, <code>DB_HOST=db</code>, puertos <code>8000-8001:8000</code>, <code>depends_on: condition: service_healthy</code>). Credenciales en <code>.env</code> excluido de Git; <code>.env.example</code> como plantilla.</li>
+<li><strong>Pasos 4 y 5 — Despliegue y validación:</strong> <code>docker compose up -d --build</code> → migraciones → <code>loaddata</code> → <code>docker compose ps</code> (ambos servicios <em>healthy</em>). Endpoint <code>/health/</code> ejecuta <code>SELECT 1</code>: responde 200 con <code>status: ok</code> y engine postgresql, o 503 si la BD está caída (verificado deteniendo e iniciando el servicio <code>db</code>). Escalado con <code>--scale web=2</code>: web-1 (8000) y web-2 (8001) atienden desde contenedores distintos con la misma BD. <code>docker stats</code>: web-1 ≈ 92 MiB, web-2 ≈ 89 MiB, db ≈ 41 MiB, CPU por debajo del 0,1 %.</li>
+</ul>
+<div class="actions"><a class="lesson-repo" href="assets/semana14-docker-django-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab14-docker-django">Consultar el código en GitHub ↗</a></div></section>
+</div>`;
+
