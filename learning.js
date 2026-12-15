@@ -1109,3 +1109,149 @@ weeks[11].labHtml = `<div class="week12-lab">
 <div class="actions"><a class="lesson-repo" href="assets/semana12-practica-grupal-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab12-caso2-consultas-medicas">Consultar el código en GitHub ↗</a></div></section>
 </div>`;
 
+weeks[11].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Esta semana conecté tres aspectos críticos de cualquier aplicación real: formularios con validación, un panel de administración y seguridad de sesiones. El middleware me aclaró cómo Django procesa internamente cada petición. No es magia, es una cadena de capas bien definida.</p><h3>¿Cómo lo aprendí?</h3><p>El laboratorio de sistema web backend me obligó a usar formularios, admin y autenticación juntos. Ver cómo <code>@login_required</code> redirige automáticamente al login y cómo <code>cleaned_data</code> garantiza datos seguros fue la parte más práctica y útil.</p>`;
+weeks[11].reflectionConfirmed = true;
+
+
+// Semana 13: APIs RESTful con Django REST Framework.
+weeks[12].theory = `
+<section class="lesson-block"><h3>Introducción a REST</h3><p>REST (Representational State Transfer) es un estilo arquitectónico para diseñar servicios web. Una API RESTful expone recursos mediante URLs y usa métodos HTTP para operar sobre ellos. Sus seis principios guían el diseño de APIs escalables e interoperables.</p>
+<div class="theory-table"><table><thead><tr><th>Principio</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><strong>Stateless</strong></td><td>Cada petición contiene toda la información necesaria; el servidor no guarda estado del cliente entre requests</td></tr>
+<tr><td><strong>Client-Server</strong></td><td>Separación clara entre cliente (UI) y servidor (datos/lógica); cada uno evoluciona independientemente</td></tr>
+<tr><td><strong>Uniform Interface</strong></td><td>Recursos identificados por URLs, manipulados mediante representaciones JSON/XML y métodos HTTP estándar</td></tr>
+<tr><td><strong>Cacheable</strong></td><td>Las respuestas deben indicar si pueden cachearse para mejorar rendimiento y escalabilidad</td></tr>
+<tr><td><strong>Layered System</strong></td><td>El cliente no sabe si habla directamente con el servidor o pasa por proxies, balanceadores o cachés</td></tr>
+<tr><td><strong>HATEOAS</strong></td><td>Las respuestas incluyen hipervínculos a acciones disponibles; el cliente descubre la API navegando links</td></tr>
+</tbody></table></div></section>
+
+<section class="lesson-block"><h3>Diseño de Endpoints RESTful</h3><p>Los recursos se nombran en plural y en minúsculas. Las acciones se expresan con métodos HTTP, no con verbos en la URL.</p>
+<div class="theory-table"><table><thead><tr><th>Método</th><th>URL</th><th>Acción</th><th>Código</th></tr></thead><tbody>
+<tr><td><code>GET</code></td><td><code>/api/posts/</code></td><td>Listar todos los posts</td><td>200 OK</td></tr>
+<tr><td><code>POST</code></td><td><code>/api/posts/</code></td><td>Crear un nuevo post</td><td>201 Created</td></tr>
+<tr><td><code>GET</code></td><td><code>/api/posts/{id}/</code></td><td>Obtener un post específico</td><td>200 OK</td></tr>
+<tr><td><code>PUT</code></td><td><code>/api/posts/{id}/</code></td><td>Reemplazar post completo</td><td>200 OK</td></tr>
+<tr><td><code>PATCH</code></td><td><code>/api/posts/{id}/</code></td><td>Actualizar campos parciales</td><td>200 OK</td></tr>
+<tr><td><code>DELETE</code></td><td><code>/api/posts/{id}/</code></td><td>Eliminar el post</td><td>204 No Content</td></tr>
+</tbody></table></div></section>
+
+<section class="lesson-block"><h3>Serialización con Django REST Framework</h3><p>La serialización convierte objetos Python a JSON y viceversa. <code>ModelSerializer</code> genera automáticamente los campos desde el modelo.</p>
+<pre><code>from rest_framework import serializers
+from .models import Post
+
+class PostSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Post
+        fields = ["id", "titulo", "contenido", "fecha"]
+        # read_only_fields = ["fecha"]
+
+# Serializar (objeto Python → JSON)
+post = Post.objects.get(pk=1)
+s = PostSerializer(post)
+s.data   # {"id": 1, "titulo": "..."}
+
+# Deserializar (JSON → objeto)
+s = PostSerializer(data=request.data)
+if s.is_valid():
+    s.save()</code></pre>
+<div class="theory-table"><table><thead><tr><th>Serializer avanzado</th><th>Uso</th></tr></thead><tbody>
+<tr><td><code>HyperlinkedModelSerializer</code></td><td>Expone el campo <code>url</code> y relaciones como hipervínculos en lugar de IDs</td></tr>
+<tr><td><code>ReadOnlyField(source="rel.campo")</code></td><td>Campo de solo lectura que sigue una relación</td></tr>
+<tr><td><code>SerializerMethodField()</code></td><td>Campo calculado; requiere método <code>get_&lt;campo&gt;(self, obj)</code></td></tr>
+<tr><td><code>validate_&lt;campo&gt;(self, value)</code></td><td>Validación por campo específico</td></tr>
+<tr><td><code>validate(self, data)</code></td><td>Validación cruzada entre campos</td></tr>
+</tbody></table></div></section>
+
+<section class="lesson-block"><h3>Filtrado, Paginación y Throttling</h3><p>DRF permite filtrar por query params, paginar resultados y limitar el uso por usuario o IP. Configurando <code>REST_FRAMEWORK</code> en <code>settings.py</code> se aplica a toda la API sin repetir código en las vistas.</p>
+<pre><code>REST_FRAMEWORK = {
+    "DEFAULT_FILTER_BACKENDS": [
+        "django_filters.rest_framework.DjangoFilterBackend",
+        "rest_framework.filters.SearchFilter",
+        "rest_framework.filters.OrderingFilter",
+    ],
+    "DEFAULT_PAGINATION_CLASS":
+        "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 10,
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {"anon": "100/day", "user": "1000/day"},
+}
+
+# En el ViewSet
+filterset_fields = ["publicado", "autor"]
+search_fields    = ["titulo", "contenido"]
+ordering_fields  = ["fecha", "titulo"]
+
+# Respuesta paginada
+# {"count": 100, "next": "/api/posts/?page=2",
+#  "previous": null, "results": [...]}</code></pre>
+<p>Al superar el límite configurado, la API responde <strong>429 Too Many Requests</strong> con la cabecera <code>Retry-After</code>. Los usuarios anónimos tienen un límite más restrictivo que los autenticados.</p></section>
+
+<section class="lesson-block"><h3>ViewSets y Routers</h3><p><code>ModelViewSet</code> genera automáticamente las 6 operaciones CRUD. <code>DefaultRouter</code> registra todas las URLs con una sola línea. El decorador <code>@action</code> añade endpoints personalizados sin romper esa estructura.</p>
+<pre><code>from rest_framework.viewsets import ModelViewSet
+from rest_framework.decorators import action
+from rest_framework.response import Response
+
+class PostViewSet(ModelViewSet):
+    queryset = Post.objects.all()
+    serializer_class = PostSerializer
+
+    @action(detail=False, methods=["get"])
+    def publicados(self, request):   # GET /api/posts/publicados/
+        qs = self.get_queryset().filter(publicado=True)
+        return Response(PostSerializer(qs, many=True).data)
+
+# urls.py
+from rest_framework.routers import DefaultRouter
+router = DefaultRouter()
+router.register("posts", PostViewSet)
+urlpatterns = [path("api/", include(router.urls))]
+# Genera: GET/POST  /api/posts/
+#         GET/PUT/PATCH/DELETE  /api/posts/{id}/</code></pre></section>
+
+<section class="lesson-block"><h3>AJAX, CSRF y CORS</h3><p>Al consumir la API desde el navegador hay que manejar la protección CSRF de Django y configurar CORS para peticiones desde otros dominios.</p>
+<div class="theory-table"><table><thead><tr><th>Concepto</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><strong>AJAX</strong></td><td>Peticiones HTTP asíncronas con <code>fetch()</code>; no recargan la página</td></tr>
+<tr><td><strong>CSRF</strong></td><td>Django exige un token secreto en peticiones mutantes (POST/PUT/PATCH/DELETE) para prevenir CSRF</td></tr>
+<tr><td><strong>CORS</strong></td><td>El navegador bloquea peticiones desde otro origen; <code>django-cors-headers</code> añade las cabeceras <code>Access-Control-Allow-*</code></td></tr>
+</tbody></table></div>
+<pre><code># AJAX con token CSRF (frontend JS)
+fetch("/api/posts/", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": getCookie("csrftoken"),
+    },
+    body: JSON.stringify(data),
+})
+
+# settings.py — CORS (pip install django-cors-headers)
+INSTALLED_APPS += ["corsheaders"]
+MIDDLEWARE = ["corsheaders.middleware.CorsMiddleware", ...]
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "https://mifrontend.com",
+]
+CSRF_TRUSTED_ORIGINS = ["http://localhost:3000"]</code></pre>
+<p>No usar <code>CORS_ALLOW_ALL_ORIGINS = True</code> en producción. <code>CorsMiddleware</code> debe ir antes de <code>CommonMiddleware</code> para que el preflight OPTIONS reciba las cabeceras correctas.</p></section>
+`;
+
+weeks[12].labHtml = `<div class="week13-lab">
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 13 · INFORME</p><h3>API RESTful con Django REST Framework (DRF)</h3><p>Práctica individual de cinco fases para diseñar, implementar y documentar una API RESTful completa. Caso de estudio: API Catálogo de Productos con recursos Categoría y Producto.</p></section>
+
+<section class="lesson-block"><h3>Práctica 1 (individual): API Catálogo de Productos — 5 fases</h3><p>Proyecto Django 6.1.3 con DRF 3.18.3 que implementa los principios REST y herramientas avanzadas: serialización hipervinculada, ViewSets, Routers, FilterSet, paginación personalizada, throttling, CORS y documentación OpenAPI/Swagger generada con drf-spectacular.</p>
+<ul>
+<li><strong>Fase 1 — Setup y configuración:</strong> proyecto <code>config</code> + app <code>productos</code>. Toda la política de la API centralizada en <code>REST_FRAMEWORK</code>: autenticación (session + basic), permiso global <code>IsAuthenticatedOrReadOnly</code>, paginación, filtros, throttling (<code>AnonRateThrottle</code> 20/min, <code>UserRateThrottle</code> 100/min) y esquema OpenAPI con <code>drf-spectacular</code>. Verificación con <code>python manage.py check</code> sin errores.</li>
+<li><strong>Fase 2 — Modelos y serialización avanzada:</strong> modelos <code>Categoria</code> y <code>Producto</code> (ForeignKey, campo <code>estado</code> activo/inactivo, campos de auditoría, índices en <code>estado</code> y <code>creado</code>). Serialización con <code>HyperlinkedModelSerializer</code>, <code>ReadOnlyField</code>, <code>SerializerMethodField</code> (<code>precio_con_igv</code> × 1.18), campo <code>links</code> HATEOAS (self, categoria, colección) y validaciones cruzadas. 15 objetos cargados con fixture JSON.</li>
+<li><strong>Fase 3 — ViewSets y Routers:</strong> <code>ModelViewSet</code> con <code>select_related("categoria")</code> para evitar N+1. Acciones <code>@action</code>: <code>GET /api/productos/activos/</code>, <code>POST /api/productos/{id}/desactivar/</code> y <code>GET /api/categorias/{id}/productos/</code>. Enrutamiento automático con <code>DefaultRouter</code> y vista raíz navegable.</li>
+<li><strong>Fase 4 — Filtrado, paginación y throttling:</strong> <code>ProductoFilter</code> con <code>precio_min</code>/<code>precio_max</code> (lookups <code>gte</code>/<code>lte</code>) y <code>categoria_nombre</code> (<code>icontains</code>). <code>SearchFilter</code> en nombre, descripción y categoría. Paginación configurable (<code>page_size=5</code>, máx. 20). Throttling verificado: 429 Too Many Requests con cabecera <code>Retry-After</code>.</li>
+<li><strong>Fase 5 — CORS, CSRF y documentación:</strong> <code>django-cors-headers</code> con orígenes explícitos; preflight verificado con <code>cURL</code> desde origen permitido y denegado. CSRF con <code>CSRF_TRUSTED_ORIGINS</code>. Swagger UI en <code>/api/docs/</code>, ReDoc en <code>/api/redoc/</code> y esquema <code>schema.yml</code> generado con <code>manage.py spectacular</code>.</li>
+</ul>
+<div class="actions"><a class="lesson-repo" href="assets/semana13-api-drf-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab13-api-drf">Consultar el código en GitHub ↗</a></div></section>
+</div>`;
+
+weeks[12].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Esta semana entendí la diferencia entre construir vistas HTML y construir una API. Con DRF el servidor ya no devuelve HTML sino datos que cualquier cliente puede consumir. El concepto de serialización como puente entre el modelo y el JSON fue el más importante de la semana.</p><h3>¿Cómo lo aprendí?</h3><p>El laboratorio de sistema web backend me mostró el flujo completo: modelo → serializer → viewset → router → endpoint listo para consumir. Ver cómo ViewSet + Router generan seis endpoints en pocas líneas dejó claro por qué DRF es el estándar para APIs con Django.</p>`;
+weeks[12].reflectionConfirmed = true;
+
