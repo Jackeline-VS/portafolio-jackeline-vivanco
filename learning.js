@@ -749,3 +749,175 @@ weeks[9].labHtml = `<div class="week10-lab">
 
 weeks[9].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Python me resultó más accesible que JavaScript por su sintaxis limpia. La indentación obligatoria que al principio parecía una restricción terminó siendo una ventaja: el código queda visualmente organizado sin esfuerzo extra. La POO en Python se siente más directa que en otros lenguajes gracias a la claridad de self y los métodos especiales.</p><h3>¿Cómo lo aprendí?</h3><p>Practicando los conceptos uno por uno: primero tipos y colecciones, luego funciones y finalmente clases. Ver cómo el polimorfismo permite tratar objetos distintos de forma uniforme fue el momento en que la orientación a objetos terminó de tener sentido para mí.</p>`;
 weeks[9].reflectionConfirmed = true;
+
+
+// Semana 11: Django — MTV, URLs, Vistas, Plantillas y Modelos.
+weeks[10].theory = `
+<section class="lesson-block"><h3>Patrón MTV de Django</h3><p>Django sigue el patrón MTV (Model-Template-View), una variante del MVC clásico. El URL dispatcher actúa como controlador y dirige las peticiones a la vista correcta.</p>
+<div class="theory-table"><table><thead><tr><th>Capa MTV</th><th>Archivo</th><th>Responsabilidad</th></tr></thead><tbody>
+<tr><td><strong>Model</strong></td><td><code>models.py</code></td><td>ORM — define y accede a la base de datos</td></tr>
+<tr><td><strong>Template</strong></td><td><code>templates/*.html</code></td><td>HTML con etiquetas y filtros Django</td></tr>
+<tr><td><strong>View</strong></td><td><code>views.py</code></td><td>Lógica de petición y respuesta</td></tr>
+<tr><td><strong>URLs</strong></td><td><code>urls.py</code></td><td>URL dispatcher — asocia rutas con vistas</td></tr>
+</tbody></table></div>
+<p>El flujo de una petición: <strong>Request → urls.py → View → Model → Template → Response</strong>.</p></section>
+
+<section class="lesson-block"><h3>Instalación y estructura del proyecto</h3><p>Django organiza el código en un proyecto principal y múltiples aplicaciones independientes. Cada app tiene sus propios modelos, vistas, URLs y plantillas.</p>
+<div class="theory-table"><table><thead><tr><th>Comando</th><th>Función</th></tr></thead><tbody>
+<tr><td><code>pip install django</code></td><td>Instalar Django en el entorno virtual</td></tr>
+<tr><td><code>django-admin startproject miproyecto</code></td><td>Crear el proyecto principal</td></tr>
+<tr><td><code>python manage.py startapp blog</code></td><td>Crear una aplicación dentro del proyecto</td></tr>
+<tr><td><code>python manage.py runserver</code></td><td>Iniciar el servidor de desarrollo</td></tr>
+<tr><td><code>python manage.py makemigrations</code></td><td>Generar archivos de migración</td></tr>
+<tr><td><code>python manage.py migrate</code></td><td>Aplicar las migraciones a la base de datos</td></tr>
+</tbody></table></div>
+<pre><code>miproyecto/
+├── manage.py           ← CLI del proyecto
+├── miproyecto/
+│   ├── settings.py     ← Configuración
+│   ├── urls.py         ← URLs raíz
+│   └── wsgi.py         ← Deploy producción
+└── blog/               ← App
+    ├── models.py       ← Modelos
+    ├── views.py        ← Vistas
+    ├── urls.py         ← URLs de la app
+    ├── admin.py        ← Panel admin
+    └── templates/      ← Plantillas HTML</code></pre></section>
+
+<section class="lesson-block"><h3>Gestión de URLs y Vistas</h3><p>Las URLs se definen en <code>urls.py</code> y apuntan a vistas. Cada ruta recibe un <code>name</code> para poder referenciarse con <code>{% url %}</code> sin escribir rutas literales. Las vistas pueden ser funciones (FBV) o clases (CBV).</p>
+<div class="theory-table"><table><thead><tr><th>Tipo</th><th>Cuándo usarlo</th></tr></thead><tbody>
+<tr><td><strong>FBV</strong> (vista basada en función)</td><td>Páginas simples, lógica directa, control total del flujo</td></tr>
+<tr><td><strong>CBV</strong> (vista basada en clase)</td><td>Listados, formularios, operaciones CRUD — reduce código repetitivo</td></tr>
+</tbody></table></div>
+<pre><code># urls.py
+from django.urls import path, include
+from . import views
+
+urlpatterns = [
+    path("", views.inicio, name="inicio"),
+    path("blog/", include("blog.urls")),
+    path("post/&lt;int:pk&gt;/", views.detalle, name="detalle"),
+]
+
+# FBV
+def inicio(request):
+    posts = Post.objects.all()
+    return render(request, "blog/inicio.html", {"posts": posts})
+
+# CBV con ListView
+class PostListView(ListView):
+    model = Post
+    template_name = "blog/lista.html"
+    context_object_name = "posts"
+
+    def get_queryset(self):
+        return Post.objects.filter(publicado=True)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["categorias"] = Categoria.objects.all()
+        return context</code></pre></section>
+
+<section class="lesson-block"><h3>Plantillas — Herencia, Etiquetas y Filtros</h3><p>El motor de plantillas de Django genera HTML dinámico con herencia de bloques, etiquetas de control y filtros para formatear datos.</p>
+<pre><code>&lt;!-- base.html --&gt;
+&lt;title&gt;{% block title %}Sitio{% endblock %}&lt;/title&gt;
+&lt;main&gt;
+  {% block content %}{% endblock %}
+&lt;/main&gt;
+
+&lt;!-- blog.html --&gt;
+{% extends "base.html" %}
+{% block title %}Blog{% endblock %}
+{% block content %}
+  {% for post in posts %}
+    &lt;h2&gt;{{ post.titulo }}&lt;/h2&gt;
+    &lt;p&gt;{{ post.contenido|truncatewords:20 }}&lt;/p&gt;
+    {% if post.publicado %}&lt;span&gt;Publicado&lt;/span&gt;{% endif %}
+  {% empty %}
+    &lt;p&gt;No hay entradas.&lt;/p&gt;
+  {% endfor %}
+{% endblock %}</code></pre>
+<div class="theory-table"><table><thead><tr><th>Elemento</th><th>Uso</th></tr></thead><tbody>
+<tr><td><code>{% extends %}</code> / <code>{% block %}</code></td><td>Herencia — las plantillas hijas rellenan los bloques de la madre</td></tr>
+<tr><td><code>{% url 'nombre' %}</code></td><td>Genera la URL de una ruta por su name, sin escribirla a mano</td></tr>
+<tr><td><code>{% for %}</code> / <code>{% empty %}</code></td><td>Recorre una colección; empty se muestra si está vacía</td></tr>
+<tr><td><code>{% if %}</code> / <code>{% elif %}</code> / <code>{% else %}</code></td><td>Condicionales para mostrar o no contenido</td></tr>
+<tr><td><code>{{ valor|upper }}</code></td><td>Filtro: convierte a mayúsculas</td></tr>
+<tr><td><code>{{ texto|truncatewords:20 }}</code></td><td>Filtro: acorta el texto a 20 palabras</td></tr>
+<tr><td><code>{{ fecha|date:"d/m/Y" }}</code></td><td>Filtro: formatea una fecha</td></tr>
+<tr><td><code>{{ precio|floatformat:2 }}</code></td><td>Filtro: redondea a 2 decimales</td></tr>
+</tbody></table></div></section>
+
+<section class="lesson-block"><h3>Modelos y API de base de datos (ORM)</h3><p>Los modelos definen la estructura de la base de datos como clases Python. Django genera el SQL automáticamente y expone una API de consultas (QuerySet) sin necesidad de escribir SQL directamente.</p>
+<pre><code>from django.db import models
+
+class Post(models.Model):
+    titulo    = models.CharField(max_length=200)
+    contenido = models.TextField()
+    fecha     = models.DateTimeField(auto_now_add=True)
+    publicado = models.BooleanField(default=False)
+    autor     = models.ForeignKey("auth.User", on_delete=models.CASCADE)
+
+    class Meta:
+        ordering = ["-fecha"]
+
+    def __str__(self):
+        return self.titulo</code></pre>
+<div class="theory-table"><table><thead><tr><th>Tipo de campo</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>CharField(max_length=N)</code></td><td>Texto corto con límite de caracteres</td></tr>
+<tr><td><code>TextField()</code></td><td>Texto largo sin límite</td></tr>
+<tr><td><code>DecimalField(max_digits, decimal_places)</code></td><td>Número decimal de precisión fija</td></tr>
+<tr><td><code>DateTimeField(auto_now_add=True)</code></td><td>Fecha y hora; se asigna sola al crear el registro</td></tr>
+<tr><td><code>BooleanField(default=False)</code></td><td>Verdadero / Falso</td></tr>
+<tr><td><code>ForeignKey(Modelo, on_delete=...)</code></td><td>Relación muchos a uno</td></tr>
+</tbody></table></div>
+<pre><code>Post.objects.all()                           # todos los registros
+Post.objects.filter(publicado=True)          # filtrar
+Post.objects.get(pk=1)                       # uno exacto
+Post.objects.order_by("-fecha")              # ordenar descendente
+Post.objects.filter(titulo__icontains="py")  # búsqueda parcial
+Post.objects.count()                         # contar
+
+# Crear, actualizar y eliminar
+p = Post.objects.create(titulo="Nuevo", contenido="...")
+p.titulo = "Actualizado"; p.save()
+p.delete()</code></pre>
+<p><strong>Lazy evaluation:</strong> los QuerySets son perezosos; la consulta a la base de datos solo se ejecuta cuando se evalúan (al recorrer con <code>for</code>, al usar <code>len()</code> o al mostrarse en la plantilla). Los filtros encadenados producen una sola consulta SQL.</p></section>
+`;
+
+weeks[10].labHtml = `<div class="week11-lab">
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 11 · INFORMES</p><h3>Django MTV: Catálogo de Productos</h3><p>Dos prácticas de laboratorio sobre el patrón MTV de Django. En ambas se construyó una aplicación web con modelo <code>Producto</code>, rutas nombradas, vistas FBV y CBV (ListView), plantillas con herencia y consultas ORM, desplegada con SQLite y el servidor de desarrollo de Django.</p></section>
+
+<section class="lesson-block"><h3>Práctica 1 (individual): TechStore — Catálogo de productos</h3><p>Aplicación Django 5.2 que muestra un catálogo de productos electrónicos almacenados en SQLite y permite filtrarlos por categoría.</p>
+<ul>
+<li><strong>Proyecto:</strong> <code>tienda</code> + app <code>catalogo</code>. Git inicializado antes de escribir código; <code>db.sqlite3</code> excluida, <code>migrations/</code> incluida.</li>
+<li><strong>Modelo <code>Producto</code>:</strong> campos <code>nombre</code>, <code>categoria</code> (choices), <code>precio</code>, <code>stock</code> y <code>fecha_registro</code>. Ordenamiento por <code>nombre</code>. 6 productos registrados en la shell.</li>
+<li><strong>Rutas:</strong> <code>/</code> (FBV <code>home</code>) y <code>/productos/</code> (CBV <code>ProductoListView</code>). URLs nombradas con <code>app_name = 'catalogo'</code>.</li>
+<li><strong>Vistas:</strong> <code>home</code> cuenta productos totales y agotados (<code>filter(stock=0)</code>). <code>ProductoListView</code> filtra por categoría con <code>get_queryset()</code> y agrega categorías al contexto con <code>get_context_data()</code>.</li>
+<li><strong>Plantillas:</strong> <code>base.html</code> con Bootstrap 5.3 (CDN) y herencia de bloques. Filtros <code>title</code> y <code>date:"d/m/Y H:i"</code>. Badge verde para stock y rojo para agotado con <code>{% if %}</code>.</li>
+<li><strong>ORM probado en shell:</strong> <code>all()</code>, <code>filter(categoria=...)</code>, <code>filter(precio__lt=1000)</code>, <code>filter(stock=0)</code>.</li>
+</ul>
+<div class="actions"><a class="lesson-repo" href="assets/semana11-django-mtv-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab11-django-catalogo">Consultar el código en GitHub ↗</a></div></section>
+
+<section class="lesson-block"><h3>Práctica 2 (grupal): TechZone — Catálogo de Productos Tecnológicos</h3><p>Aplicación Django 6.1 con arquitectura MTV completa: proyecto <code>config</code>, app <code>catalogo</code>, plantillas globales en <code>templates/</code> y estilos propios con CSS Grid responsive.</p>
+<ul>
+<li><strong>Configuración:</strong> <code>LANGUAGE_CODE = 'es-pe'</code>, <code>TIME_ZONE = 'America/Lima'</code>, <code>django.contrib.humanize</code> habilitado. Plantillas en carpeta global <code>templates/</code>.</li>
+<li><strong>Modelo <code>Producto</code>:</strong> campos <code>nombre</code>, <code>precio</code>, <code>categoria</code>, <code>stock</code> y <code>creado_en</code>. Ordenamiento por <code>-creado_en</code>. 8 productos cargados desde fixture JSON.</li>
+<li><strong>Vistas:</strong> <code>home</code> (FBV) con contadores total/disponibles/agotados. <code>ProductoListView</code> (CBV) con 3 QuerySets encadenados: stock &gt; 0, filtro por categoría (<code>categoria__iexact</code>) y búsqueda por nombre (<code>nombre__icontains</code>).</li>
+<li><strong>Plantillas:</strong> <code>base.html</code>, <code>home.html</code> y <code>catalogo.html</code> con herencia, bloques, bucles, condicionales y filtros <code>upper</code>, <code>title</code>, <code>floatformat:2</code> y <code>naturaltime</code>.</li>
+<li><strong>Lazy evaluation demostrado:</strong> los 3 filtros encadenados en <code>get_queryset()</code> producen una sola consulta SQL que se ejecuta al renderizar la plantilla.</li>
+<li><strong>Pruebas:</strong> <code>GET /</code> (200), <code>GET /catalogo/</code> (200), <code>GET /catalogo/?q=samsung</code> (1 resultado), <code>GET /catalogo/?q=xyz</code> (muestra <code>{% empty %}</code>).</li>
+</ul>
+<div class="actions"><a class="lesson-repo" href="assets/semana11-catalogo-mtv-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab11-catalogo-mtv">Consultar el código en GitHub ↗</a></div></section>
+
+<section class="lesson-block"><h3>Comparación de las dos prácticas</h3><div class="theory-table"><table><thead><tr><th>Aspecto</th><th>TechStore (individual)</th><th>TechZone (grupal)</th></tr></thead><tbody>
+<tr><td>Django</td><td>5.2.19</td><td>6.1.3</td></tr>
+<tr><td>Proyecto / app</td><td><code>tienda</code> / <code>catalogo</code></td><td><code>config</code> / <code>catalogo</code></td></tr>
+<tr><td>Plantillas</td><td>En la app (<code>catalogo/templates/</code>)</td><td>Carpeta global (<code>templates/</code>)</td></tr>
+<tr><td>Estilos</td><td>Bootstrap 5.3 (CDN)</td><td>CSS propio con CSS Grid</td></tr>
+<tr><td>Datos de prueba</td><td>Shell interactiva (6 productos)</td><td>Fixture JSON (8 productos)</td></tr>
+<tr><td>Búsqueda por nombre</td><td>No</td><td>Sí (<code>nombre__icontains</code>)</td></tr>
+<tr><td>Filtro humanize</td><td>No</td><td>Sí (<code>naturaltime</code>)</td></tr>
+</tbody></table></div></section>
+</div>`;
+
