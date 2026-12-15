@@ -509,3 +509,243 @@ weeks[8].labHtml = `<div class="week9-lab">
 
 weeks[8].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Esta semana cambié de perspectiva, pasé del frontend al backend. Entender cómo el servidor recibe una petición, ejecuta lógica, consulta la base de datos y genera HTML me ayudó a cerrar el ciclo completo de una aplicación web. PHP y JSP son tecnologías distintas pero con el mismo objetivo: generar respuestas dinámicas en el servidor.</p><h3>¿Cómo lo aprendí?</h3><p>El laboratorio de despliegue fue clave. Configurar Apache para PHP y Tomcat para JSP me enseñó que el entorno de ejecución importa tanto como el código. Sin el servidor correcto, nada funciona.</p>`;
 weeks[8].reflectionConfirmed = true;
+
+
+// Semana 10: Lenguaje Python.
+weeks[9].title = 'Lenguaje Python';
+weeks[9].theory = `
+<h3>Introducción a Python</h3><p>Python es un lenguaje de propósito general, interpretado y de tipado dinámico. Su filosofía prioriza la legibilidad del código. La indentación no es opcional: define los bloques de código.</p>
+<h4>Variables y cadenas</h4><pre><code># Variables (tipado dinámico)
+nombre = "Ana"
+edad = 22
+pi = 3.14
+activo = True
+
+# Cadenas: métodos útiles
+nombre.upper()       # "ANA"
+nombre.lower()       # "ana"
+nombre.strip()       # elimina espacios
+f"Hola {nombre}"     # f-string</code></pre>
+<h4>Indentación y comentarios</h4><pre><code># Comentario de una línea
+
+"""
+Comentario
+multilínea (docstring)
+"""
+
+# La indentación define bloques
+if edad &gt;= 18:
+    print("Mayor de edad")  # 4 espacios
+    print("Puede votar")
+else:
+    print("Menor de edad")</code></pre>
+<h3>Tipos de datos</h3><p>Python tiene tipado dinámico: el tipo se asigna automáticamente según el valor. La función <code>type()</code> permite verificar el tipo de cualquier variable.</p>
+<div class="theory-table"><table><thead><tr><th>Tipo</th><th>Ejemplos</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>int</code></td><td>42, -10, 0</td><td>Entero sin límite de tamaño</td></tr>
+<tr><td><code>float</code></td><td>3.14, -0.5, 1e10</td><td>Número de punto flotante</td></tr>
+<tr><td><code>str</code></td><td>"hola", 'mundo'</td><td>Cadena de texto inmutable</td></tr>
+<tr><td><code>bool</code></td><td>True, False</td><td>Subclase de int (1 y 0)</td></tr>
+<tr><td><code>list</code></td><td>[1, "a", True]</td><td>Colección ordenada y mutable</td></tr>
+<tr><td><code>tuple</code></td><td>(1, 2, 3)</td><td>Colección ordenada e inmutable</td></tr>
+<tr><td><code>dict</code></td><td>{"k": "v", "n": 1}</td><td>Pares clave-valor, ordenado (3.7+)</td></tr>
+<tr><td><code>set</code></td><td>{1, 2, 3}</td><td>Colección sin duplicados, sin orden</td></tr>
+<tr><td><code>None</code></td><td>None</td><td>Ausencia de valor (como null)</td></tr>
+</tbody></table></div>
+<h3>Listas, tuplas y diccionarios</h3><p>Las colecciones son estructuras fundamentales de Python. La diferencia clave: las listas son mutables, las tuplas son inmutables y los diccionarios son pares clave-valor.</p>
+<h4>list: mutable</h4><pre><code>frutas = ["manzana", "pera", "uva"]
+
+frutas.append("mango")   # agregar
+frutas.remove("pera")    # eliminar
+frutas[0]                # "manzana"
+frutas[-1]               # último
+frutas[1:3]              # slice
+len(frutas)              # tamaño</code></pre>
+<h4>tuple: inmutable</h4><pre><code>punto = (10, 20)
+colores = ("rojo", "verde", "azul")
+
+# Acceso igual que lista
+punto[0]          # 10
+
+# Útil para datos fijos
+# No tiene .append ni .remove
+x, y = punto      # desempaquetado</code></pre>
+<h4>dict: clave y valor</h4><pre><code>persona = {"nombre": "Ana", "edad": 22, "activo": True}
+
+persona["nombre"]            # "Ana"
+persona.get("email", "N/A")  # valor por defecto si no existe
+persona["ciudad"] = "Lima"   # agregar clave
+del persona["activo"]        # eliminar clave
+persona.keys()               # claves
+persona.values()             # valores
+persona.items()              # pares (clave, valor)</code></pre>
+<h3>Condicionales y estructuras de control</h3>
+<h4>Condicionales</h4><pre><code>nota = 85
+
+if nota &gt;= 90:
+    print("Excelente")
+elif nota &gt;= 70:
+    print("Aprobado")
+else:
+    print("Reprobado")
+
+# Ternario
+resultado = "Aprueba" if nota &gt;= 70 else "Reprueba"
+
+# match (Python 3.10+)
+match nota:
+    case 100: print("Perfecto")
+    case _:   print("Otro")</code></pre>
+<h4>Bucle for</h4><pre><code>for i in range(5):      # 0,1,2,3,4
+    print(i)
+
+for fruta in frutas:
+    print(fruta)
+
+# enumerate: índice y valor
+for i, v in enumerate(frutas):
+    print(i, v)</code></pre>
+<h4>Bucle while</h4><pre><code>n = 0
+while n &lt; 5:
+    print(n)
+    n += 1
+    if n == 3:
+        break     # sale del bucle
+    # continue    # salta a la siguiente</code></pre>
+<h3>Funciones</h3><p>Las funciones en Python son de primera clase. Soportan parámetros por defecto, argumentos variables (<code>*args</code>, <code>**kwargs</code>) y pueden retornar múltiples valores como tupla.</p>
+<h4>Declaración y retorno</h4><pre><code>def saludar(nombre, saludo="Hola"):
+    """Docstring: descripción"""
+    return f"{saludo}, {nombre}!"
+
+saludar("Ana")                 # "Hola, Ana!"
+saludar("Ana", "Buenos días")</code></pre>
+<h4>*args y **kwargs</h4><pre><code>def suma(*numeros):
+    return sum(numeros)
+suma(1, 2, 3, 4)   # 10
+
+def perfil(**datos):
+    for k, v in datos.items():
+        print(f"{k}: {v}")
+perfil(nombre="Ana", edad=22)</code></pre>
+<h4>Lambda (función anónima)</h4><pre><code>doble = lambda x: x * 2
+doble(5)   # 10
+
+# Útil con map, filter, sorted
+nums = [3, 1, 4, 1, 5]
+sorted(nums, key=lambda x: -x)</code></pre>
+<h4>Retorno múltiple</h4><pre><code>def min_max(lista):
+    return min(lista), max(lista)
+
+minimo, maximo = min_max([3, 1, 7, 2])
+# minimo = 1, maximo = 7</code></pre>
+<h3>Programación orientada a objetos</h3>
+<h4>Clases, atributos e instancias</h4><p>Una clase es el molde; la instancia es el objeto creado a partir de ese molde. <code>__init__</code> es el constructor y <code>self</code> referencia a la instancia.</p>
+<pre><code>class Animal:
+    # Atributo de clase (compartido)
+    reino = "Animalia"
+
+    def __init__(self, nombre, sonido):   # Constructor
+        self.nombre = nombre              # Atributo de instancia
+        self.sonido = sonido
+
+    def hablar(self):                     # Método
+        return f"{self.nombre} dice {self.sonido}"
+
+    def __str__(self):                    # Representación en string
+        return f"Animal({self.nombre})"
+
+    def __del__(self):                    # Destructor
+        print(f"{self.nombre} eliminado")
+
+# Instancia
+perro = Animal("Rex", "guau")
+perro.hablar()    # "Rex dice guau"
+print(perro)      # "Animal(Rex)"</code></pre>
+<div class="theory-table"><table><thead><tr><th>Elemento</th><th>Función</th></tr></thead><tbody><tr><td><code>__init__</code></td><td>Constructor: se llama al crear la instancia</td></tr><tr><td><code>__del__</code></td><td>Destructor: al eliminar la instancia</td></tr><tr><td><code>self</code></td><td>Referencia a la instancia actual</td></tr></tbody></table></div>
+<h4>Herencia, encapsulamiento y polimorfismo</h4><p>Python soporta herencia múltiple. El encapsulamiento se logra con los prefijos <code>_</code> (protegido) y <code>__</code> (privado). El polimorfismo permite que objetos de distintas clases respondan al mismo método de manera diferente.</p>
+<h4>Herencia simple y múltiple</h4><pre><code>class Perro(Animal):   # hereda de Animal
+    def __init__(self, nombre):
+        super().__init__(nombre, "guau")
+
+    def hablar(self):   # sobreescribe el método
+        return f"¡{self.sonido.upper()}!"
+
+# Herencia múltiple
+class C(A, B):
+    pass</code></pre>
+<h4>Encapsulamiento</h4><pre><code>class Cuenta:
+    def __init__(self, saldo):
+        self.__saldo = saldo    # privado
+
+    @property
+    def saldo(self):            # getter
+        return self.__saldo
+
+    @saldo.setter
+    def saldo(self, valor):     # setter
+        if valor &gt;= 0:
+            self.__saldo = valor</code></pre>
+<h4>Polimorfismo</h4><pre><code># Mismo método, comportamiento distinto según la clase
+animales = [Perro("Rex"), Gato("Luna"), Pato("Donald")]
+for a in animales:
+    print(a.hablar())   # cada uno responde a su manera</code></pre>
+<h3>Excepciones y módulos</h3><p>Las excepciones manejan errores en tiempo de ejecución con <code>try/except/finally</code>. Los módulos permiten organizar y reutilizar código separándolo en archivos.</p>
+<h4>Manejo de excepciones</h4><pre><code>try:
+    resultado = 10 / 0
+except ZeroDivisionError:
+    print("No se puede dividir entre 0")
+except (TypeError, ValueError) as e:
+    print(f"Error: {e}")
+else:
+    print("Sin errores")       # si no hubo excepción
+finally:
+    print("Siempre se ejecuta")
+
+# Lanzar excepción
+raise ValueError("Valor inválido")</code></pre>
+<h4>Módulos</h4><pre><code># Importar módulo estándar
+import math
+math.sqrt(16)      # 4.0
+math.pi            # 3.14159...
+
+import os
+import sys
+import json
+
+# Importar específico
+from datetime import datetime
+from random import randint, choice
+
+# Módulo propio (utils.py)
+from utils import formatear_fecha</code></pre>
+`;
+weeks[9].labHtml = `<div class="week10-lab">
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 10 · INFORMES</p><h3>Python y API REST con Node.js</h3><p>Dos prácticas de laboratorio: un sistema de gestión de productos por línea de comandos en Python, con programación orientada a objetos, y una API RESTful de productos con Node.js, Express y MySQL.</p></section>
+
+<section class="lesson-block"><h3>Práctica 1: sistema de gestión de productos (CLI en Python)</h3><p>Se refactorizó el código base de la guía para aplicar POO, excepciones personalizadas y una organización modular. El proyecto se divide en <code>main.py</code>, el paquete <code>models</code> (Producto, Electronico, Libro y DescuentoMixin) y el paquete <code>utils</code> (excepciones, validadores y formateadores).</p>
+<ul>
+<li><strong>Herencia y MRO:</strong> <code>Electronico</code> y <code>Libro</code> heredan de <code>Producto</code>. <code>DescuentoMixin</code> se combina con ambas mediante herencia múltiple (<code>ElectronicoOferta</code> y <code>LibroOferta</code>), con constructores cooperativos y <code>super()</code>.</li>
+<li><strong>Encapsulamiento:</strong> atributos protegidos con <code>@property</code> y setters que validan el rango; el autor del libro es privado.</li>
+<li><strong>Polimorfismo:</strong> <code>calcular_precio_final()</code> se sobrescribe en cada clase. Por ejemplo, un electrónico de S/ 2000 con 20 % de oferta cuesta 2000 × 1.18 × 0.80 = S/ 1,888.00.</li>
+<li><strong>Excepciones:</strong> jerarquía propia (<code>ProductoError</code>, <code>ValidationError</code>, <code>NotFoundError</code>) y un menú que captura los errores con <code>try/except/else/finally</code> y los registra en <code>app.log</code>.</li>
+<li><strong>Calidad:</strong> 13 pruebas unitarias con <code>unittest</code> (6 de ruta feliz y 7 de error), formato con Black y Pylint con 10.00/10.</li>
+</ul>
+<div class="actions"><a class="lesson-repo" href="assets/semana10-sistema-productos-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab10-sistema-productos">Consultar el código en GitHub ↗</a></div></section>
+
+<section class="lesson-block"><h3>Práctica 2: API RESTful de productos (Node.js, Express y MySQL)</h3><p>Servidor backend con arquitectura MVC (<code>config</code>, <code>controllers</code> y <code>routes</code>) conectado a la base <code>db_lab10</code> de MySQL mediante un pool de conexiones de <code>mysql2/promise</code>.</p>
+<div class="theory-table"><table><thead><tr><th>Método</th><th>Ruta</th><th>Propósito</th><th>Éxito</th></tr></thead><tbody>
+<tr><td>GET</td><td><code>/api/productos</code></td><td>Listar productos activos</td><td>200</td></tr>
+<tr><td>GET</td><td><code>/api/productos/:id</code></td><td>Obtener un producto</td><td>200</td></tr>
+<tr><td>POST</td><td><code>/api/productos</code></td><td>Crear producto</td><td>201</td></tr>
+<tr><td>PUT</td><td><code>/api/productos/:id</code></td><td>Actualizar producto</td><td>200</td></tr>
+<tr><td>DELETE</td><td><code>/api/productos/:id</code></td><td>Eliminación lógica (<code>activo = 0</code>)</td><td>200</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Seguridad:</strong> todas las consultas usan <code>pool.execute()</code> con placeholders <code>?</code> (prepared statements), lo que evita la inyección SQL. Las credenciales están en <code>.env</code>, excluido del repositorio con <code>.gitignore</code>.</li>
+<li><strong>Errores:</strong> cada controlador responde con el código adecuado (400, 404 o 500) y un mensaje JSON; los errores 500 no muestran el stack trace al cliente.</li>
+<li><strong>Pruebas:</strong> 8 peticiones con REST Client de VS Code que cubren los cuatro verbos y los casos de error. Todas devolvieron el código esperado, incluido el 500 con MySQL detenido.</li>
+</ul>
+<div class="actions"><a class="lesson-repo" href="assets/semana10-api-productos-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab10-api-productos">Consultar el código en GitHub ↗</a></div></section>
+</div>`;
+
+weeks[9].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Python me resultó más accesible que JavaScript por su sintaxis limpia. La indentación obligatoria que al principio parecía una restricción terminó siendo una ventaja: el código queda visualmente organizado sin esfuerzo extra. La POO en Python se siente más directa que en otros lenguajes gracias a la claridad de self y los métodos especiales.</p><h3>¿Cómo lo aprendí?</h3><p>Practicando los conceptos uno por uno: primero tipos y colecciones, luego funciones y finalmente clases. Ver cómo el polimorfismo permite tratar objetos distintos de forma uniforme fue el momento en que la orientación a objetos terminó de tener sentido para mí.</p>`;
+weeks[9].reflectionConfirmed = true;
