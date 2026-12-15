@@ -1403,8 +1403,50 @@ weeks[14].theory = `
 `;
 
 weeks[14].labHtml = `<div class="week15-lab">
-<section class="lesson-block"><p class="eyebrow">ACTIVIDAD SEMANA 15</p><h3>Presentación del Proyecto de Investigación</h3><p>Semana de exposición grupal. No hubo guía práctica de laboratorio con entrega de código; la evidencia de la semana es la presentación oral del proyecto ante el docente.</p></section>
+<section class="lesson-block"><p class="eyebrow">CASO-15 · PRÁCTICA GRUPAL SEMANA 15</p><h3>VetCard Huancayo · Historia clínica veterinaria digital y recordatorio de vacunas</h3>
+<p>El proyecto final del ciclo tomó como caso de estudio la <strong>Clínica Veterinaria Suricat's</strong> (Jr. Moquegua 650, Huancayo), una clínica real que coordinaba sus historiales y recordatorios de vacunas solo por teléfono y WhatsApp. La solución construida, <strong>VetCard Huancayo</strong>, digitaliza la historia clínica de cada mascota y automatiza los recordatorios de refuerzos.</p>
+<h3>Equipo</h3>
+<ul>
+<li>Chahuayo Martinez, Juan Carlos — modelos, migraciones, serializadores, vistas y endpoints de la API; pruebas automatizadas.</li>
+<li>Vivanco Solano, Jackeline — plantillas y JavaScript del frontend; calendario y cartilla pública; datos de demostración; redacción del caso de estudio.</li>
+</ul>
+<h3>Arquitectura y tecnología</h3>
+<div class="theory-table"><table><thead><tr><th>Capa</th><th>Tecnología</th><th>Función</th></tr></thead><tbody>
+<tr><td>Backend</td><td>Django 5.2 LTS + Django REST Framework 3.16</td><td>ORM, administración, API REST (8 ViewSets, 13 endpoints principales)</td></tr>
+<tr><td>Base de datos</td><td>SQLite (desarrollo) / PostgreSQL (producción)</td><td>Persistencia de las 9 entidades del modelo</td></tr>
+<tr><td>Frontend</td><td>HTML + CSS + JavaScript (Fetch API, sin CDN)</td><td>Panel de alertas, ficha integral, calendario, agenda, cartilla pública</td></tr>
+</tbody></table></div>
+<h3>Modelo de datos — 9 entidades</h3>
+<p>El diseño central gira en torno a <code>AplicacionVacuna</code>: una sola tabla funciona como recordatorio (estado <em>programada</em>) e historial (estado <em>aplicada</em>), y alimenta simultáneamente la ficha, la cartilla, las alertas y el calendario.</p>
+<div class="theory-table"><table><thead><tr><th>Entidad</th><th>Descripción</th></tr></thead><tbody>
+<tr><td>Propietario</td><td>Nombre, DNI (8 dígitos), celular, dirección.</td></tr>
+<tr><td>Mascota</td><td>Especie, raza, peso, alergias; código de cartilla VC-AAAA-NNNN generado automáticamente.</td></tr>
+<tr><td>Veterinario</td><td>CMVP, especialidad, usuario Django opcional.</td></tr>
+<tr><td>Consulta + Receta</td><td>Signos vitales, diagnóstico, tratamiento y medicamentos en una sola transacción atómica.</td></tr>
+<tr><td>Vacuna</td><td>Catálogo por especie con intervalo de refuerzo configurable.</td></tr>
+<tr><td>AplicacionVacuna</td><td>Dosis concreta: programada → aplicada (con lote) → genera refuerzo automático.</td></tr>
+<tr><td>Desparasitacion</td><td>Tipo, producto y fecha de próxima aplicación.</td></tr>
+<tr><td>Cita</td><td>Agenda por veterinario; valida cruces de horario.</td></tr>
+</tbody></table></div>
+<h3>Funciones principales implementadas</h3>
+<ul>
+<li><strong>Alertas de refuerzos:</strong> tablero y calendario con colores por estado — vencida (rojo), próxima ≤ 7 días (ámbar), programada (azul).</li>
+<li><strong>Refuerzo automático:</strong> al aplicar una dosis se crea la siguiente (<code>fecha_aplicada + intervalo</code>).</li>
+<li><strong>Validaciones:</strong> vacuna por especie, temperatura 35–43 °C, DNI de 8 dígitos, sin cruces de agenda.</li>
+<li><strong>Cartilla digital pública:</strong> el propietario consulta su historial con código y DNI, sin crear cuenta, sin exponer datos sensibles (Ley N.° 29733).</li>
+<li><strong>Exportación CSV, código QR y receta imprimible.</strong></li>
+<li><strong>Recordatorio WhatsApp:</strong> enlace pre-llenado desde el tablero de alertas.</li>
+<li><strong>23 pruebas automatizadas</strong> (seguridad, mascotas, consultas, vacunas, agenda, cartilla, funciones complementarias).</li>
+</ul>
+<h3>Presentación del proyecto (6 de diciembre de 2026)</h3>
+<p>La exposición grupal siguió el guion de demostración en vivo: registrar una consulta clínica, programar la siguiente vacuna y visualizarla en el calendario de alertas, demostrando el flujo completo del sistema ante el docente.</p>
+<div class="actions">
+<a class="primary" href="assets/semana15-vetcard-informe.pdf" target="_blank" rel="noopener">Abrir informe final PDF ↗</a>
+<a class="lesson-repo" href="assets/semana15-vetcard-presentacion.pdf" target="_blank" rel="noopener">Ver presentación PDF ↗</a>
+</div>
+</section>
 </div>`;
 
-weeks[14].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Falta incorporar mi evidencia.</p>`;
+weeks[14].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>El desarrollo del CASO-15 "VetCard Huancayo" nos permitió aplicar de forma práctica lo aprendido durante el curso de Desarrollo de Aplicaciones Web, llevando un problema cotidiano y real —la pérdida de cartillas físicas de vacunación y la falta de seguimiento de refuerzos en clínicas veterinarias— a una solución tecnológica concreta: una historia clínica digital con recordatorios automáticos.</p><h3>¿Cómo lo aprendí?</h3><p>Mi aporte dentro del equipo se centró en la interfaz de usuario: la plantilla base, el panel de alertas, la ficha integral de pacientes, el calendario, la cartilla pública y la carga de datos de demostración. Coordiné la integración de mi parte con el backend desarrollado por mi compañero mediante Git, trabajando con ramas separadas y un historial de commits ordenado que documentara el progreso de cada uno. Esto reforzó no solo mis conocimientos técnicos en Django y consumo de APIs REST, sino también la importancia de un buen control de versiones y de la comunicación constante en un trabajo en equipo.</p><p>En conjunto, el proyecto nos deja claro que una buena solución no depende solo del código, sino también de entender bien el problema del usuario final —en este caso, dueños de mascotas y personal veterinario— y de comunicar ese trabajo de forma clara y concreta.</p>`;
+weeks[14].reflectionConfirmed = true;
 
