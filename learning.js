@@ -921,7 +921,8 @@ weeks[10].labHtml = `<div class="week11-lab">
 </tbody></table></div></section>
 </div>`;
 
-weeks[10].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Falta incorporar mi evidencia.</p>`;
+weeks[10].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Django me mostró lo productivo que puede ser un framework con baterías incluidas. En pocas líneas tengo un ORM, un sistema de plantillas con herencia, un panel de administración automático y un servidor de desarrollo. El patrón MTV tiene mucho sentido una vez que ves cómo fluye la petición desde la URL hasta la plantilla.</p><h3>¿Cómo lo aprendí?</h3><p>El laboratorio de vistas, plantillas y modelos fue progresivo. Primero definí el modelo, lo migré, luego creé la vista y finalmente la plantilla. Ver cada pieza conectarse fue la mejor forma de entender el flujo completo de Django.</p>`;
+weeks[10].reflectionConfirmed = true;
 
 
 // Semana 12: Formularios, Admin, Middleware y Sesiones.
@@ -1390,6 +1391,8 @@ weeks[13].labHtml = `<div class="week14-lab">
 <div class="actions"><a class="lesson-repo" href="assets/semana14-docker-django-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab14-docker-django">Consultar el código en GitHub ↗</a></div></section>
 </div>`;
 
+weeks[13].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Esta semana pasé del concepto de API a entender cómo una aplicación real se fragmenta en servicios autónomos. La diferencia más clara entre monolito y microservicios no es técnica sino organizacional: cada servicio puede ser mantenido, desplegado y escalado por un equipo diferente.</p><h3>¿Cómo lo aprendí?</h3><p>Construir el docker-compose.yml con varios servicios conectados fue lo más revelador. Ver que un cambio en el Order Service no requiere reiniciar el Auth Service hizo tangible la ventaja del aislamiento.</p>`;
+weeks[13].reflectionConfirmed = true;
 
 // Semana 15: Exposición del Proyecto de Investigación.
 weeks[14].theory = `
