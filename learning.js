@@ -1390,3 +1390,21 @@ weeks[13].labHtml = `<div class="week14-lab">
 <div class="actions"><a class="lesson-repo" href="assets/semana14-docker-django-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab14-docker-django">Consultar el código en GitHub ↗</a></div></section>
 </div>`;
 
+
+// Semana 15: Exposición del Proyecto de Investigación.
+weeks[14].theory = `
+<section class="lesson-block"><h3>Exposición del Proyecto de Investigación</h3><p>Esta semana estuvo dedicada íntegramente a la presentación del proyecto de investigación del ciclo. No se introdujeron temas técnicos nuevos; el foco estuvo en tres dimensiones complementarias al desarrollo técnico:</p>
+<ul>
+<li><strong>Comunicación de resultados:</strong> exposición clara y estructurada de los objetivos, metodología, hallazgos y conclusiones del proyecto ante el docente y los compañeros.</li>
+<li><strong>Trabajo colaborativo:</strong> integración del aporte individual en el producto grupal, coordinación del equipo y sustentación conjunta de las decisiones técnicas tomadas durante el desarrollo.</li>
+<li><strong>Impacto social del proyecto:</strong> reflexión sobre el valor que la solución desarrollada aporta al contexto real para el que fue diseñada, y sobre cómo las competencias adquiridas en el ciclo se materializan en un producto funcional.</li>
+</ul>
+<p>La semana marca el cierre de la Unidad II (Desarrollo Web Fullstack) y conecta directamente con la evaluación final de la semana 16.</p></section>
+`;
+
+weeks[14].labHtml = `<div class="week15-lab">
+<section class="lesson-block"><p class="eyebrow">ACTIVIDAD SEMANA 15</p><h3>Presentación del Proyecto de Investigación</h3><p>Semana de exposición grupal. No hubo guía práctica de laboratorio con entrega de código; la evidencia de la semana es la presentación oral del proyecto ante el docente.</p></section>
+</div>`;
+
+weeks[14].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Falta incorporar mi evidencia.</p>`;
+
