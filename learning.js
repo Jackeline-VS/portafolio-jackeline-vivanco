@@ -921,3 +921,191 @@ weeks[10].labHtml = `<div class="week11-lab">
 </tbody></table></div></section>
 </div>`;
 
+weeks[10].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Falta incorporar mi evidencia.</p>`;
+
+
+// Semana 12: Formularios, Admin, Middleware y Sesiones.
+weeks[11].theory = `
+<section class="lesson-block"><h3>Gestión de Formularios en Django</h3><p>Django proporciona dos clases base para formularios. <strong>Form</strong> se usa para formularios independientes no ligados a un modelo. <strong>ModelForm</strong> genera el formulario automáticamente desde un modelo, reduciendo el código al mínimo.</p>
+<div class="theory-table"><table><thead><tr><th>Clase</th><th>Uso</th><th>Ventaja</th></tr></thead><tbody>
+<tr><td><code>Form</code></td><td>Formulario libre, no ligado a modelo</td><td>Control total sobre los campos</td></tr>
+<tr><td><code>ModelForm</code></td><td>Formulario basado en un modelo ORM</td><td>Genera campos y guarda con <code>.save()</code></td></tr>
+</tbody></table></div>
+<pre><code># forms.py
+from django import forms
+from .models import Producto
+
+class BusquedaForm(forms.Form):
+    termino = forms.CharField(max_length=100, label="Buscar")
+
+class ProductoForm(forms.ModelForm):
+    class Meta:
+        model = Producto
+        fields = ["nombre", "precio", "stock"]
+        widgets = {
+            "nombre": forms.TextInput(attrs={"class": "form-control"}),
+        }
+
+# views.py — uso típico
+def crear(request):
+    form = ProductoForm(request.POST or None)
+    if form.is_valid():
+        form.save()
+        return redirect("lista")
+    return render(request, "crear.html", {"form": form})
+
+# template crear.html
+# &lt;form method="post"&gt;
+#   {% csrf_token %}
+#   {{ form.as_p }}
+#   &lt;button type="submit"&gt;Guardar&lt;/button&gt;
+# &lt;/form&gt;</code></pre>
+<p><code>{% csrf_token %}</code> es obligatorio en todo formulario POST: genera un campo oculto con un token que Django verifica para prevenir ataques CSRF.</p></section>
+
+<section class="lesson-block"><h3>Validación y Sanitización</h3><p>Django valida los datos al llamar a <code>form.is_valid()</code>. Los campos limpios quedan disponibles en <code>form.cleaned_data</code>. Se pueden añadir reglas adicionales con validadores o métodos <code>clean_&lt;campo&gt;</code>.</p>
+<div class="theory-table"><table><thead><tr><th>Mecanismo</th><th>Cuándo usarlo</th></tr></thead><tbody>
+<tr><td><code>validators=[...]</code> en el campo</td><td>Regla reusable que solo mira un campo</td></tr>
+<tr><td><code>clean_&lt;campo&gt;(self)</code></td><td>Validación avanzada de un campo específico</td></tr>
+<tr><td><code>clean(self)</code></td><td>Validación cruzada entre varios campos</td></tr>
+</tbody></table></div>
+<pre><code>from django.core.exceptions import ValidationError
+
+def solo_positivo(value):
+    if value &lt;= 0:
+        raise ValidationError("El valor debe ser mayor que cero.")
+
+class ProductoForm(forms.ModelForm):
+    precio = forms.DecimalField(validators=[solo_positivo])
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data["nombre"]
+        if Producto.objects.filter(nombre=nombre).exists():
+            raise ValidationError("Ya existe un producto con ese nombre.")
+        return nombre.strip()
+
+    def clean(self):
+        datos = super().clean()
+        precio = datos.get("precio")
+        stock  = datos.get("stock")
+        if precio and stock and precio &gt; 1000 and stock &lt; 5:
+            raise ValidationError("Precio alto con stock insuficiente.")
+        return datos
+
+    class Meta:
+        model  = Producto
+        fields = ["nombre", "precio", "stock"]</code></pre></section>
+
+<section class="lesson-block"><h3>Django Admin</h3><p>El panel de administración de Django permite gestionar los modelos desde una interfaz web sin escribir ninguna vista. Se activa con <code>@admin.register</code> o <code>admin.site.register()</code>. La clase <code>ModelAdmin</code> controla cómo aparece el modelo en el listado y el formulario de edición.</p>
+<pre><code>from django.contrib import admin
+from .models import Producto
+
+@admin.register(Producto)
+class ProductoAdmin(admin.ModelAdmin):
+    list_display  = ("nombre", "categoria", "precio", "stock", "estado_stock")
+    list_filter   = ("categoria",)
+    search_fields = ("nombre",)
+    ordering      = ("nombre",)
+
+    @admin.display(description="Estado", boolean=True)
+    def estado_stock(self, obj):
+        return obj.stock &gt; 0</code></pre>
+<div class="theory-table"><table><thead><tr><th>Atributo</th><th>Función</th></tr></thead><tbody>
+<tr><td><code>list_display</code></td><td>Columnas visibles en el listado</td></tr>
+<tr><td><code>list_filter</code></td><td>Panel lateral de filtros rápidos</td></tr>
+<tr><td><code>search_fields</code></td><td>Barra de búsqueda por los campos indicados</td></tr>
+<tr><td><code>ordering</code></td><td>Orden predeterminado de las filas</td></tr>
+<tr><td><code>@admin.display</code></td><td>Declara un campo calculado (método del ModelAdmin)</td></tr>
+</tbody></table></div></section>
+
+<section class="lesson-block"><h3>Middleware</h3><p>El middleware es una capa de procesamiento que envuelve cada petición y respuesta. Se aplica en el orden de <code>MIDDLEWARE</code> en <code>settings.py</code> (entrada en orden, salida en orden inverso). Es útil para logging, autenticación, compresión o auditoría.</p>
+<pre><code># middleware.py
+import logging
+logger = logging.getLogger(__name__)
+
+class AuditoriaMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        logger.info(f"Petición: {request.method} {request.path}")
+        response = self.get_response(request)
+        logger.info(f"Respuesta: {response.status_code}")
+        return response
+
+# settings.py
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    # ... middlewares de Django ...
+    "miapp.middleware.AuditoriaMiddleware",
+]</code></pre>
+<p>La función <code>get_response</code> puede ser la vista final o el siguiente middleware en la pila; el patrón es siempre el mismo: procesar antes, llamar a <code>get_response</code>, procesar la respuesta.</p></section>
+
+<section class="lesson-block"><h3>Sesiones, Autenticación y Autorización</h3><p>Django ofrece un sistema completo de identidad: sesiones del lado del servidor, autenticación de usuarios y autorización por permisos o grupos.</p>
+<div class="theory-table"><table><thead><tr><th>Concepto</th><th>API principal</th></tr></thead><tbody>
+<tr><td>Sesión</td><td><code>request.session["clave"] = valor</code> / <code>.get("clave")</code> / <code>.flush()</code></td></tr>
+<tr><td>Autenticación</td><td><code>authenticate(request, username=…, password=…)</code> → User o None</td></tr>
+<tr><td>Inicio de sesión</td><td><code>login(request, user)</code></td></tr>
+<tr><td>Cierre de sesión</td><td><code>logout(request)</code></td></tr>
+<tr><td>Proteger vistas</td><td><code>@login_required</code> (redirige a login si no autenticado)</td></tr>
+<tr><td>Permisos</td><td><code>@permission_required("app.permiso")</code></td></tr>
+</tbody></table></div>
+<pre><code>from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required, permission_required
+
+def vista_login(request):
+    if request.method == "POST":
+        user = authenticate(request,
+                            username=request.POST["username"],
+                            password=request.POST["password"])
+        if user:
+            login(request, user)
+            return redirect("dashboard")
+    return render(request, "login.html")
+
+def vista_logout(request):
+    logout(request)
+    return redirect("login")
+
+@login_required
+def dashboard(request):
+    visitas = request.session.get("visitas", 0) + 1
+    request.session["visitas"] = visitas
+    return render(request, "dashboard.html", {"visitas": visitas})
+
+@permission_required("catalogo.add_producto", raise_exception=True)
+def crear_producto(request):
+    ...</code></pre></section>
+`;
+
+weeks[11].labHtml = `<div class="week12-lab">
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 12 · INFORMES</p><h3>Formularios, Admin, Middleware y Autenticación en Django</h3><p>Tres prácticas de laboratorio sobre los mecanismos de seguridad y gestión de datos de Django: una individual de cinco fases y dos casos grupales con diferentes dominios de negocio.</p></section>
+
+<section class="lesson-block"><h3>Práctica 1 (individual): Sistema de Seguridad Django — 5 fases</h3><p>Proyecto Django que cubre de forma incremental los cinco grandes temas de la semana: formularios, validación, panel admin, middleware y autenticación con autorización.</p>
+<ul>
+<li><strong>Fase 1 — Formularios:</strong> <code>Form</code> libre para búsqueda y <code>ModelForm</code> para creación y edición de productos. Formularios renderizados con <code>{{ form.as_p }}</code> y protegidos con <code>{% csrf_token %}</code>.</li>
+<li><strong>Fase 2 — Validación y sanitización:</strong> validador personalizado <code>solo_positivo</code> en <code>precio</code>; método <code>clean_nombre()</code> que verifica unicidad y hace <code>.strip()</code>; método <code>clean()</code> para validación cruzada precio-stock.</li>
+<li><strong>Fase 3 — Django Admin:</strong> <code>ProductoAdmin</code> con <code>list_display</code>, <code>search_fields</code>, <code>list_filter</code> y campo calculado <code>estado_stock</code> decorado con <code>@admin.display(boolean=True)</code>.</li>
+<li><strong>Fase 4 — Middleware, sesiones y autenticación:</strong> <code>AuditoriaMiddleware</code> que registra método, ruta y código de respuesta; contador de visitas en <code>request.session</code>; vistas de login/logout con <code>authenticate()</code> y <code>login()</code>/<code>logout()</code>.</li>
+<li><strong>Fase 5 — Integración y auditoría:</strong> decoradores <code>@login_required</code> y <code>@permission_required</code> en vistas críticas; superusuario con permisos específicos para el grupo <em>Gestores</em>; pruebas de acceso con y sin sesión activa.</li>
+</ul>
+<div class="actions"><a class="lesson-repo" href="assets/semana12-django-seguridad-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab12-django-seguridad">Consultar el código en GitHub ↗</a></div></section>
+
+<section class="lesson-block"><h3>Práctica 2a (grupal — Caso 1): Sistema de Préstamos de Equipos de Laboratorio</h3><p>Aplicación Django para gestionar el préstamo de equipos de laboratorio entre estudiantes y coordinadores. Implementa formularios con validaciones de negocio, panel admin personalizado y control de acceso por rol.</p>
+<ul>
+<li><strong>Modelos:</strong> <code>Equipo</code> (nombre, código, estado) y <code>Prestamo</code> (equipo, estudiante, fecha_prestamo, fecha_devolucion, activo). Relación ForeignKey con <code>on_delete=PROTECT</code>.</li>
+<li><strong>Formularios:</strong> <code>PrestamoForm</code> con validación que impide prestar un equipo ya prestado (<code>clean_equipo()</code>). <code>csrf_token</code> en todas las vistas POST.</li>
+<li><strong>Admin:</strong> <code>PrestamoAdmin</code> con <code>list_display</code> incluyendo estado del equipo calculado, filtros por activo y fechas, y búsqueda por nombre de equipo.</li>
+<li><strong>Autenticación:</strong> vistas de préstamo protegidas con <code>@login_required</code>; rol <em>coordinador</em> con permiso <code>change_prestamo</code> para aprobar devoluciones.</li>
+</ul>
+<div class="actions"><a class="lesson-repo" href="assets/semana12-practica-grupal-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab12-caso1-prestamos-laboratorio">Consultar el código en GitHub ↗</a></div></section>
+
+<section class="lesson-block"><h3>Práctica 2b (grupal — Caso 2): Sistema de Consultas Médicas</h3><p>Aplicación Django para registrar y gestionar consultas médicas entre médicos y pacientes. Incluye formularios de registro de citas, validaciones clínicas y autorización por perfil de usuario.</p>
+<ul>
+<li><strong>Modelos:</strong> <code>Medico</code> (nombre, especialidad, disponible), <code>Paciente</code> (nombre, DNI, fecha_nacimiento) y <code>Consulta</code> (medico, paciente, fecha, diagnostico, activa). Relaciones ForeignKey entre los tres.</li>
+<li><strong>Formularios:</strong> <code>ConsultaForm</code> con <code>ModelForm</code>; validación <code>clean()</code> que verifica que el médico esté disponible y que no exista otra consulta activa en la misma fecha y hora.</li>
+<li><strong>Admin:</strong> <code>ConsultaAdmin</code> con columnas calculadas (nombre del médico, especialidad) y búsqueda por DNI del paciente. <code>MedicoAdmin</code> con <code>list_display</code> y toggle de disponibilidad.</li>
+<li><strong>Sesiones y autorización:</strong> contador de consultas vistas por sesión; <code>@permission_required("consultas.add_consulta")</code> para el rol <em>recepcionista</em>; médicos solo ven sus propias consultas filtrando por <code>request.user</code>.</li>
+</ul>
+<div class="actions"><a class="lesson-repo" href="assets/semana12-practica-grupal-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab12-caso2-consultas-medicas">Consultar el código en GitHub ↗</a></div></section>
+</div>`;
+
