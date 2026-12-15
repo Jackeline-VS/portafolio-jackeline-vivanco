@@ -473,3 +473,39 @@ ${fig7('12', 'Checkout: pedido confirmado tras validar el formulario con useForm
 
 weeks[6].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Esta semana fue de las más densas del curso, pero también de las más útiles. Entender cuándo usar cada hook cambia completamente la calidad del código. La diferencia entre useCallback y useMemo no era clara al principio, pero con los ejemplos quedó claro que uno memoriza funciones y el otro valores calculados.</p><h3>¿Cómo lo aprendí?</h3><p>Crear un custom hook propio en el laboratorio fue la mejor forma de fijar el concepto. Ver cómo se puede extraer toda la lógica de fetching en un solo useFetch reutilizable me mostró el valor real de los hooks más allá de los que ya vienen en React.</p>`;
 weeks[6].reflectionConfirmed = true;
+
+
+// Semana 9: Tecnología Web Backend (PHP y JSP).
+weeks[8].labHtml = `<div class="week9-lab">
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 09 · INFORMES</p><h3>PHP y JSP: despliegue, sesiones y códigos HTTP</h3><p>Dos prácticas de laboratorio sobre tecnología backend. En ambas se desplegó en local una aplicación con PHP (Apache/XAMPP, puerto 8080) y la misma lógica con JSP (Apache Tomcat, puerto 8081), validando datos en el servidor, guardando el estado en la sesión y comprobando los códigos de estado HTTP.</p></section>
+
+<section class="lesson-block"><h3>Práctica 1: registro de estudiantes (PHP y JSP)</h3><p>Se implementó un formulario de registro de estudiantes con la misma lógica en ambas tecnologías, para comparar su arquitectura y su ciclo de vida.</p>
+<ul>
+<li><strong>Entorno:</strong> XAMPP 8.2.12 con PHP 8.2.12, Apache Tomcat 10.1.61 y JDK 25. Apache y Tomcat usaban el puerto 8080 por defecto, así que se cambió el conector de Tomcat a 8081 en <code>server.xml</code>.</li>
+<li><strong>PHP:</strong> <code>procesar.php</code> rechaza métodos distintos de POST con 405 y la cabecera <code>Allow: POST</code>, valida con <code>filter_input()</code>, redirige con 302 si hay errores y cuenta los envíos en <code>$_SESSION</code>.</li>
+<li><strong>JSP:</strong> <code>procesar.jsp</code> usa declaración, scriptlet y EL, con <code>request.getParameter()</code> y <code>session.setAttribute()</code>.</li>
+<li><strong>Pruebas:</strong> se comprobaron los códigos 200, 302, 304 y 405 desde DevTools. Una prueba XSS con <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> se mostró como texto porque la salida está escapada.</li>
+<li><strong>Ciclo de vida medido:</strong> la primera petición a <code>procesar.jsp</code> tras modificarlo tardó 528 ms (traducción y compilación), frente a 15–25 ms en las siguientes.</li>
+</ul>
+<div class="actions"><a class="lesson-repo" href="assets/semana09-php-jsp-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab09-php-jsp">Consultar el código en GitHub ↗</a></div></section>
+
+<section class="lesson-block"><h3>Práctica 2: sistema de registro de contacto (PHP y JSP)</h3><p>Sistema que recibe nombre y correo, los valida y sanitiza, los guarda en la sesión del usuario y responde con una tabla de registros.</p>
+<ul>
+<li><strong>PHP:</strong> <code>index.html</code>, <code>procesar.php</code>, <code>registros.php</code>, <code>funciones.php</code>, <code>.htaccess</code> y páginas de error. Responde 201 al registrar, 400 si los datos no son válidos y 405 si no se usa POST. La cookie de sesión es HttpOnly y SameSite.</li>
+<li><strong>JSP:</strong> <code>index.jsp</code>, <code>procesar.jsp</code>, <code>registros.jsp</code>, la tabla con JSTL (<code>&lt;c:forEach&gt;</code> y <code>&lt;c:out&gt;</code>) y <code>web.xml</code> con las páginas de error.</li>
+<li><strong>Seguridad:</strong> escape de la salida (<code>htmlspecialchars()</code> y <code>&lt;c:out&gt;</code>), solo método POST, <code>funciones.php</code> bloqueado con 403 y <code>WEB-INF</code> inaccesible.</li>
+<li><strong>Pruebas:</strong> 16 pruebas HTTP automatizadas con curl; todas devolvieron el código esperado.</li>
+</ul>
+<div class="actions"><a class="lesson-repo" href="assets/semana09-registro-contacto-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab09-registro-contacto">Consultar el código en GitHub ↗</a></div></section>
+
+<section class="lesson-block"><h3>Comparación PHP y JSP</h3><div class="theory-table"><table><thead><tr><th>Criterio</th><th>PHP</th><th>JSP</th></tr></thead><tbody>
+<tr><td>Ciclo de vida</td><td>Se interpreta en cada petición; no guarda estado en memoria entre peticiones.</td><td>Se traduce a servlet, se compila una vez y queda cargado en la JVM.</td></tr>
+<tr><td>Primera petición</td><td>Cuesta lo mismo que las demás.</td><td>Más lenta (528 ms medidos); luego muy rápida.</td></tr>
+<tr><td>Despliegue</td><td>Copiar archivos a <code>htdocs</code>; sin compilación.</td><td>Carpeta o <code>.war</code> en <code>webapps</code> con <code>WEB-INF</code> y <code>web.xml</code>.</td></tr>
+<tr><td>Estado</td><td><code>session_start()</code> y <code>$_SESSION</code> (cookie PHPSESSID).</td><td><code>HttpSession</code> (cookie JSESSIONID).</td></tr>
+<tr><td>Escape de salida</td><td><code>htmlspecialchars()</code></td><td><code>&lt;c:out&gt;</code> o <code>fn:escapeXml</code></td></tr>
+</tbody></table></div></section>
+</div>`;
+
+weeks[8].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Esta semana cambié de perspectiva, pasé del frontend al backend. Entender cómo el servidor recibe una petición, ejecuta lógica, consulta la base de datos y genera HTML me ayudó a cerrar el ciclo completo de una aplicación web. PHP y JSP son tecnologías distintas pero con el mismo objetivo: generar respuestas dinámicas en el servidor.</p><h3>¿Cómo lo aprendí?</h3><p>El laboratorio de despliegue fue clave. Configurar Apache para PHP y Tomcat para JSP me enseñó que el entorno de ejecución importa tanto como el código. Sin el servidor correcto, nada funciona.</p>`;
+weeks[8].reflectionConfirmed = true;
