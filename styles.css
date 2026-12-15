@@ -453,3 +453,8 @@ html[data-theme=light]{--c1:#2563eb;--c2:#9333ea;--c3:#16a34a;--c4:#b45309;--c5:
 .store-grid i{height:22px}
 .visual-caption{font-size:6px;bottom:6px}
 @media(max-width:760px){.project-art,.project:first-child .project-art{height:180px}}
+[class^="week"][class$="-lab"] .practice-evidence img{max-width:100%}
+[class^="week"][class$="-lab"] .actions{gap:20px;margin:16px 0 0}
+[class^="week"][class$="-lab"] pre{white-space:pre;overflow-x:auto}
+.practice-evidence.narrow img{max-width:320px}
+.practice-evidence.half img{max-width:420px}

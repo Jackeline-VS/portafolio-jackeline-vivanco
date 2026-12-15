@@ -353,6 +353,9 @@ weeks[4].reflectionHtml = weeks[4].reflectionHtml.replace(/<div class="notice">[
 // Semana 7: Uso de hooks y hooks personalizados (TechStore).
 const fig7 = (n, texto) => `<figure class="practice-evidence"><a href="assets/semana07-fig${n}.png" target="_blank"><img src="assets/semana07-fig${n}.png" alt="${texto}" loading="lazy"></a><figcaption><b>Figura ${Number(n)}.</b> ${texto}</figcaption></figure>`;
 
+// Ayudante genérico de figuras para las prácticas de las semanas 9–15.
+const figW = (f, n, texto, cls) => `<figure class="practice-evidence${cls ? ' ' + cls : ''}"><a href="assets/${f}.png" target="_blank"><img src="assets/${f}.png" alt="${texto}" loading="lazy"></a><figcaption><b>Figura ${n}.</b> ${texto}</figcaption></figure>`;
+
 weeks[6].theory = `<div class="hooks-theory">
 <section class="lesson-block"><h3>Hooks de React</h3><p>Los Hooks son funciones especiales que permiten usar estado y otras características de React en componentes funcionales. Solo pueden llamarse al nivel raíz del componente, nunca dentro de condicionales o bucles.</p>
 <p class="diagram-label">Diagrama · Resumen de Hooks</p><div class="hook-grid"><div><code>useState</code><span>Estado local del componente</span></div><div><code>useEffect</code><span>Efectos secundarios y ciclo de vida</span></div><div><code>useContext</code><span>Consumir un contexto global</span></div><div><code>useRef</code><span>Referencia DOM o valor persistente sin render</span></div><div><code>useReducer</code><span>Estado complejo con múltiples acciones</span></div><div><code>useCallback</code><span>Memorizar función entre renders</span></div><div><code>useMemo</code><span>Memorizar cálculo costoso entre renders</span></div></div></section>
@@ -476,35 +479,179 @@ weeks[6].reflectionConfirmed = true;
 
 
 // Semana 9: Tecnología Web Backend (PHP y JSP).
-weeks[8].labHtml = `<div class="week9-lab">
-<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 09 · INFORMES</p><h3>PHP y JSP: despliegue, sesiones y códigos HTTP</h3><p>Dos prácticas de laboratorio sobre tecnología backend. En ambas se desplegó en local una aplicación con PHP (Apache/XAMPP, puerto 8080) y la misma lógica con JSP (Apache Tomcat, puerto 8081), validando datos en el servidor, guardando el estado en la sesión y comprobando los códigos de estado HTTP.</p></section>
+weeks[8].theory = `<div class="hooks-theory">
+<section class="lesson-block"><h3>Arquitectura de aplicaciones web</h3><p>Una aplicación web se organiza en tres capas: cliente, servidor y datos. Cada capa tiene una responsabilidad clara y se comunican entre sí mediante protocolos estándar.</p><p class="diagram-label">Diagrama · Capas de una aplicación web</p><div class="hook-flow"><span><b>Cliente</b><br>navegador · app móvil</span><i>→</i><span><b>Servidor web</b><br>Apache · Nginx · Tomcat</span><i>→</i><span><b>Aplicación backend</b><br>PHP · JSP · Node</span><i>→</i><span><b>Datos</b><br>MySQL · PostgreSQL</span></div>
+<div class="theory-table"><table><thead><tr><th>Capa</th><th>Componentes</th></tr></thead><tbody><tr><td>Cliente</td><td>Navegador · App móvil · Cliente de escritorio</td></tr><tr><td>Servidor (backend)</td><td>Servidor web (Apache, Nginx) · App server (PHP, Node, Tomcat) · Caché (Redis, Memcached)</td></tr><tr><td>Datos</td><td>MySQL / PostgreSQL · MongoDB · Sistema de archivos</td></tr></tbody></table></div></section>
+<section class="lesson-block"><h3>Servidores web</h3><p>El servidor web recibe las peticiones HTTP del cliente, las procesa y devuelve una respuesta. Dependiendo del stack, el servidor puede ser solo un proxy o también ejecutar la lógica de la aplicación.</p><p class="diagram-label">Diagrama · Servidores usados en el laboratorio</p><div class="hook-cards two"><div><b>Apache + PHP (XAMPP)</b><span>Puerto 8080. <code>mod_php</code> interpreta cada script en cada petición.</span></div><div><b>Apache Tomcat + JSP</b><span>Puerto 8081. Traduce el JSP a servlet y lo mantiene cargado en la JVM.</span></div></div>
+<div class="theory-table"><table><thead><tr><th>Servidor</th><th>Se usa con</th><th>Características</th></tr></thead><tbody><tr><td>Apache HTTP Server</td><td>PHP · WordPress · LAMP stack</td><td>Servidor web open source más usado históricamente. Procesamiento por procesos/hilos. El módulo <code>mod_php</code> integra PHP directamente.</td></tr><tr><td>Nginx</td><td>Node.js · Proxy · Microservicios</td><td>Basado en eventos asíncronos. Alto rendimiento con muchas conexiones simultáneas. Muy usado como proxy inverso.</td></tr><tr><td>Apache Tomcat</td><td>JSP · Servlets · Java EE</td><td>Servidor de aplicaciones Java. Implementa las especificaciones Servlet y JSP. Contenedor para aplicaciones Java EE.</td></tr><tr><td>Node.js (http)</td><td>Express · REST APIs · WebSockets</td><td>No es un servidor tradicional: es un runtime que actúa como servidor. Arquitectura no bloqueante orientada a eventos.</td></tr></tbody></table></div></section>
+<section class="lesson-block"><h3>Funcionamiento del server side</h3><p>En el modelo server-side, el servidor genera el HTML completo antes de enviarlo al cliente. El navegador solo recibe y muestra el resultado final.</p><p class="diagram-label">Diagrama · Ciclo solicitud–respuesta HTTP</p><div class="hook-flow"><span>GET /productos</span><i>→</i><span>Servidor web</span><i>→</i><span>Lógica backend</span><i>→</i><span>Consulta SQL</span><i>→</i><span>HTML generado</span></div>
+<ol><li>El cliente envía la petición, por ejemplo <code>GET /productos</code>.</li><li>El servidor web recibe la petición.</li><li>La aplicación backend ejecuta la lógica.</li><li>La base de datos responde a la consulta SQL.</li><li>El HTML generado se devuelve al cliente.</li></ol>
+<div class="theory-table"><table><thead><tr><th>Ventajas del SSR</th><th>Desventajas del SSR</th></tr></thead><tbody><tr><td>SEO excelente: HTML completo</td><td>Mayor carga en el servidor</td></tr><tr><td>Primer render más rápido</td><td>Página completa en cada request</td></tr><tr><td>Funciona sin JavaScript en el cliente</td><td>Interactividad limitada sin JS</td></tr></tbody></table></div></section>
+<section class="lesson-block"><h3>Lenguajes y frameworks backend</h3><p>Cada lenguaje tiene su ecosistema de frameworks que agilizan el desarrollo de APIs, el manejo de rutas, el acceso a bases de datos y la autenticación.</p>
+<div class="theory-table"><table><thead><tr><th>Lenguaje</th><th>Frameworks</th><th>Uso habitual</th></tr></thead><tbody><tr><td>PHP</td><td>Laravel · Symfony · CodeIgniter</td><td>Web dinámico, CMS, APIs REST</td></tr><tr><td>Java</td><td>Spring Boot · Jakarta EE</td><td>Sistemas empresariales, microservicios</td></tr><tr><td>Python</td><td>Django · FastAPI · Flask</td><td>APIs, data science, scripting</td></tr><tr><td>Node.js</td><td>Express · Fastify · NestJS</td><td>APIs REST, tiempo real, microservicios</td></tr><tr><td>Ruby</td><td>Ruby on Rails</td><td>Prototipado rápido, startups</td></tr><tr><td>C# / .NET</td><td>ASP.NET Core</td><td>Aplicaciones empresariales Microsoft</td></tr></tbody></table></div></section>
+<section class="lesson-block"><h3>Aplicaciones web con PHP</h3><p>PHP es un lenguaje de scripting del lado del servidor que se incrusta directamente en HTML. Es el más usado históricamente para aplicaciones web dinámicas.</p>
+<h4>Sintaxis básica</h4><pre><code>&lt;?php
+  $nombre = "Jackeline";
+  $edad = 21;
+  echo "Hola, $nombre";
 
-<section class="lesson-block"><h3>Práctica 1: registro de estudiantes (PHP y JSP)</h3><p>Se implementó un formulario de registro de estudiantes con la misma lógica en ambas tecnologías, para comparar su arquitectura y su ciclo de vida.</p>
-<ul>
-<li><strong>Entorno:</strong> XAMPP 8.2.12 con PHP 8.2.12, Apache Tomcat 10.1.61 y JDK 25. Apache y Tomcat usaban el puerto 8080 por defecto, así que se cambió el conector de Tomcat a 8081 en <code>server.xml</code>.</li>
-<li><strong>PHP:</strong> <code>procesar.php</code> rechaza métodos distintos de POST con 405 y la cabecera <code>Allow: POST</code>, valida con <code>filter_input()</code>, redirige con 302 si hay errores y cuenta los envíos en <code>$_SESSION</code>.</li>
-<li><strong>JSP:</strong> <code>procesar.jsp</code> usa declaración, scriptlet y EL, con <code>request.getParameter()</code> y <code>session.setAttribute()</code>.</li>
-<li><strong>Pruebas:</strong> se comprobaron los códigos 200, 302, 304 y 405 desde DevTools. Una prueba XSS con <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> se mostró como texto porque la salida está escapada.</li>
-<li><strong>Ciclo de vida medido:</strong> la primera petición a <code>procesar.jsp</code> tras modificarlo tardó 528 ms (traducción y compilación), frente a 15–25 ms en las siguientes.</li>
-</ul>
+  // Array
+  $items = ["HTML", "CSS", "JS"];
+
+  // Función
+  function saludar($n) {
+    return "Hola $n";
+  }
+?&gt;</code></pre>
+<h4>PHP en HTML</h4><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;body&gt;
+&lt;?php foreach ($items as $item): ?&gt;
+  &lt;li&gt;&lt;?= $item ?&gt;&lt;/li&gt;
+&lt;?php endforeach; ?&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<div class="theory-table"><table><thead><tr><th>Elemento</th><th>Ejemplos</th></tr></thead><tbody><tr><td>Variables</td><td><code>$nombre</code>, <code>$edad</code></td></tr><tr><td>Superglobales</td><td><code>$_GET</code>, <code>$_POST</code>, <code>$_SESSION</code></td></tr><tr><td>Conexión a base de datos</td><td>PDO · MySQLi</td></tr></tbody></table></div></section>
+<section class="lesson-block"><h3>Aplicaciones web con JSP</h3><p>JSP (JavaServer Pages) permite incrustar código Java en HTML. Corre sobre Apache Tomcat y forma parte del ecosistema Java EE para aplicaciones empresariales.</p>
+<h4>¿Qué es JSP?</h4><p>Tecnología Java para crear páginas web dinámicas. El archivo <code>.jsp</code> es compilado por Tomcat a un Servlet Java la primera vez que se solicita; luego se ejecuta en el servidor y devuelve HTML.</p>
+<h4>Sintaxis JSP</h4><pre><code>&lt;%@ page language="java"
+   contentType="text/html" %&gt;
+&lt;html&gt;
+&lt;body&gt;
+&lt;%
+  String nombre = "Jackeline";
+  int year = 2025;
+%&gt;
+&lt;h1&gt;Hola, &lt;%= nombre %&gt;&lt;/h1&gt;
+&lt;p&gt;Año: &lt;%= year %&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<div class="theory-table"><table><thead><tr><th>Etiqueta</th><th>Tipo</th></tr></thead><tbody><tr><td><code>&lt;% ... %&gt;</code></td><td>Scriptlet: código Java</td></tr><tr><td><code>&lt;%= ... %&gt;</code></td><td>Expresión: imprime un valor</td></tr><tr><td><code>&lt;%@ ... %&gt;</code></td><td>Directiva: configuración</td></tr></tbody></table></div></section>
+</div>`;
+
+weeks[8].labHtml = `<div class="week9-lab">
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 09 · INFORMES</p><h3>PHP y JSP: despliegue, sesiones y códigos HTTP</h3><p>Dos prácticas sobre tecnología backend: la misma aplicación desplegada en local con PHP (Apache/XAMPP, puerto 8080) y con JSP (Apache Tomcat, puerto 8081), validando datos en el servidor, guardando el estado en la sesión y comprobando los códigos de estado HTTP.</p>
+<p class="diagram-label">Diagrama · Entorno de trabajo</p><div class="hook-grid">
+<div><code>XAMPP 8.2.12</code><span>Apache + MariaDB + PHP 8.2.12 en localhost:8080</span></div>
+<div><code>Tomcat 10.1.61</code><span>Contenedor de servlets en localhost:8081</span></div>
+<div><code>JDK 25.0.4 LTS</code><span>Eclipse Temurin: compila y ejecuta los JSP</span></div>
+<div><code>Chrome DevTools</code><span>Pestaña Red para códigos y cabeceras</span></div>
+<div><code>mklink /J</code><span>Una carpeta del repositorio enlazada a cada servidor</span></div></div></section>
+
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA 1</p><h3>Registro de estudiantes (PHP y JSP)</h3><p>Fecha: 28/10/2026. Se implementó el mismo formulario en ambas tecnologías para comparar su arquitectura y su ciclo de vida.</p>
 <div class="actions"><a class="lesson-repo" href="assets/semana09-php-jsp-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab09-php-jsp">Consultar el código en GitHub ↗</a></div></section>
 
-<section class="lesson-block"><h3>Práctica 2: sistema de registro de contacto (PHP y JSP)</h3><p>Sistema que recibe nombre y correo, los valida y sanitiza, los guarda en la sesión del usuario y responde con una tabla de registros.</p>
-<ul>
-<li><strong>PHP:</strong> <code>index.html</code>, <code>procesar.php</code>, <code>registros.php</code>, <code>funciones.php</code>, <code>.htaccess</code> y páginas de error. Responde 201 al registrar, 400 si los datos no son válidos y 405 si no se usa POST. La cookie de sesión es HttpOnly y SameSite.</li>
-<li><strong>JSP:</strong> <code>index.jsp</code>, <code>procesar.jsp</code>, <code>registros.jsp</code>, la tabla con JSTL (<code>&lt;c:forEach&gt;</code> y <code>&lt;c:out&gt;</code>) y <code>web.xml</code> con las páginas de error.</li>
-<li><strong>Seguridad:</strong> escape de la salida (<code>htmlspecialchars()</code> y <code>&lt;c:out&gt;</code>), solo método POST, <code>funciones.php</code> bloqueado con 403 y <code>WEB-INF</code> inaccesible.</li>
-<li><strong>Pruebas:</strong> 16 pruebas HTTP automatizadas con curl; todas devolvieron el código esperado.</li>
-</ul>
-<div class="actions"><a class="lesson-repo" href="assets/semana09-registro-contacto-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab09-registro-contacto">Consultar el código en GitHub ↗</a></div></section>
+<section class="lesson-block"><h3>Paso 1: Iniciar los servidores</h3><p>Apache y Tomcat usaban el puerto 8080 por defecto. Se dejó Apache en 8080 y se cambió el conector de Tomcat a 8081 en <code>server.xml</code>. Las carpetas del repositorio se enlazaron con <code>mklink /J</code> para editar en un solo lugar y desplegar en ambos servidores.</p>
+${figW('semana09-a-fig01', '1.1', 'Unión de la carpeta php del repositorio con htdocs\\lab09 de XAMPP.')}
+${figW('semana09-a-fig02', '1.2', 'Panel de XAMPP: Apache y MySQL en ejecución. El puerto 80 está ocupado por el sistema, por eso Apache usa 8080 (HTTP) y 444 (HTTPS).')}
+${figW('semana09-a-fig03', '1.3', 'Conflicto de puertos: el conector HTTP de Tomcat cambia a 8081 en server.xml.')}
+${figW('semana09-a-fig04', '1.4', 'JAVA_HOME ubicado con where java y definido con setx; arranque con startup.bat.')}
+${figW('semana09-a-fig05', '1.5', 'Log de arranque: manejador http-nio-8081, Apache Tomcat/10.1.61 y Server startup in [7154] milliseconds. Los avisos «restricted method» son propios de JDK 25 y no afectan.')}
+${figW('semana09-a-fig06', '1.6', 'Tomcat 10.1.61 respondiendo en localhost:8081.')}
+${figW('semana09-a-fig07', '1.6b', 'XAMPP respondiendo en localhost:8080.')}</section>
 
-<section class="lesson-block"><h3>Comparación PHP y JSP</h3><div class="theory-table"><table><thead><tr><th>Criterio</th><th>PHP</th><th>JSP</th></tr></thead><tbody>
-<tr><td>Ciclo de vida</td><td>Se interpreta en cada petición; no guarda estado en memoria entre peticiones.</td><td>Se traduce a servlet, se compila una vez y queda cargado en la JVM.</td></tr>
-<tr><td>Primera petición</td><td>Cuesta lo mismo que las demás.</td><td>Más lenta (528 ms medidos); luego muy rápida.</td></tr>
-<tr><td>Despliegue</td><td>Copiar archivos a <code>htdocs</code>; sin compilación.</td><td>Carpeta o <code>.war</code> en <code>webapps</code> con <code>WEB-INF</code> y <code>web.xml</code>.</td></tr>
-<tr><td>Estado</td><td><code>session_start()</code> y <code>$_SESSION</code> (cookie PHPSESSID).</td><td><code>HttpSession</code> (cookie JSESSIONID).</td></tr>
-<tr><td>Escape de salida</td><td><code>htmlspecialchars()</code></td><td><code>&lt;c:out&gt;</code> o <code>fn:escapeXml</code></td></tr>
+<section class="lesson-block"><h3>Paso 2: Estructura PHP</h3><p>La aplicación recibe el formulario por POST, valida con <code>filter_input()</code>, escapa la salida con <code>htmlspecialchars()</code> y responde 200, 302 o 405. Archivos: <code>config.php</code> (configuración central y <code>session_start()</code>), <code>index.html</code> (formulario) y <code>procesar.php</code> (lógica).</p>
+${figW('semana09-a-fig08', '2.1', 'Estructura de archivos en php/: config.php, index.html y procesar.php.', 'narrow')}
+${figW('semana09-a-fig09', '2.2', 'config.php: constante CURSOS_VALIDOS, errores solo en desarrollo, Content-Type UTF-8 y session_start().')}
+<p>Ciclo de vida PHP por petición: parse → execute → output. <code>procesar.php</code> (1) rechaza métodos distintos de POST con 405 y <code>Allow: POST</code>; (2) lee los datos con <code>filter_input()</code>; (3) si hay errores redirige con 302; (4) cuenta los envíos en <code>$_SESSION</code>, porque HTTP no guarda estado.</p>
+<pre><code>if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    header('Allow: POST');
+    exit('405 - Método no permitido');
+}
+$correo = filter_input(INPUT_POST, 'correo', FILTER_VALIDATE_EMAIL);
+if ($errores) {
+    header('Location: index.html?error=1', true, 302);
+    exit;
+}</code></pre>
+${figW('semana09-a-fig10', '2.3', 'procesar.php con validación, redirección 302, método 405 y sesión; commit del Paso 2.')}
+${figW('semana09-a-fig11', '2.4', 'Formulario en localhost:8080/lab09/ con action="procesar.php" y method="POST".')}
+${figW('semana09-a-fig12', '2.5', 'Envío correcto → 200 OK: se muestran los datos y el contador de sesión en 1.')}
+${figW('semana09-a-fig13', '2.6', 'Persistencia de sesión: en el segundo envío el contador sube a 2 gracias a la cookie PHPSESSID.')}
+${figW('semana09-a-fig14', '2.7', 'Prueba XSS: el nombre &lt;script&gt;alert(1)&lt;/script&gt; se muestra como texto porque htmlspecialchars() convierte los símbolos; además aparece un 304 en index.html (caché).')}
+${figW('semana09-a-fig15', '2.8', 'Método no permitido → 405 al abrir procesar.php por GET.')}
+${figW('semana09-a-fig16', '2.9', 'Redirección → 302 a index.html?error=1 al enviar el correo «abc» tras cambiar el input a type="text" desde DevTools.')}
+<div class="notice"><b>Dos capas de validación.</b> La validación HTML5 del navegador se salta fácilmente desde DevTools; solo la del servidor es confiable.</div></section>
+
+<section class="lesson-block"><h3>Paso 3: Estructura JSP</h3><p>La versión JSP replica la lógica en Tomcat con la directiva <code>&lt;%@ page %&gt;</code>, <code>request.getParameter()</code>, <code>session.setAttribute()</code> y EL (<code>\${...}</code>). <code>C:\\tomcat\\webapps\\lab09</code> se enlazó con la carpeta jsp y Tomcat la despliega solo (autoDeploy).</p>
+<div class="theory-table"><table><thead><tr><th>Elemento JSP</th><th>Uso en procesar.jsp</th></tr></thead><tbody>
+<tr><td>Declaración <code>&lt;%! %&gt;</code></td><td>Método <code>esc()</code>, miembro de la clase servlet generada (se crea una sola vez)</td></tr>
+<tr><td>Scriptlet <code>&lt;% %&gt;</code></td><td>Código Java que corre en cada petición: valida método (405), parámetros (302) y suma el contador de sesión</td></tr>
+<tr><td>EL <code>\${nombre}</code>, <code>\${sessionScope.visitas}</code></td><td>Muestra los datos; EL no escapa HTML, por eso se pasan valores ya escapados con <code>esc()</code></td></tr>
+</tbody></table></div>
+<pre><code>request.setCharacterEncoding("UTF-8");
+if (!"POST".equals(request.getMethod())) {
+    response.setHeader("Allow", "POST");
+    response.sendError(405, "Método no permitido");
+    return;
+}
+if (!valido) { response.sendRedirect("index.jsp?error=1"); return; }
+Integer visitas = (Integer) session.getAttribute("visitas");
+session.setAttribute("visitas", visitas == null ? 1 : visitas + 1);</code></pre>
+<div class="notice"><b>Ciclo de vida medido.</b> La petición a <code>procesar.jsp</code> hecha justo después de modificarlo tardó 528 ms (traducción JSP → .java, compilación a .class, instanciación y <code>jspInit()</code>), frente a 15–25 ms de las demás, que solo ejecutan <code>_jspService()</code>. Una primera versión guardada incompleta solo mostraba el nombre; al completarla, Tomcat la recompiló solo.</div></section>
+
+<section class="lesson-block"><h3>Paso 4: Despliegue, pruebas y cabeceras HTTP</h3>
+<div class="theory-table"><table><thead><tr><th>Código</th><th>Significado</th><th>Cuándo apareció</th></tr></thead><tbody>
+<tr><td>200 OK</td><td>Petición atendida</td><td>Envío POST válido a procesar.php y procesar.jsp</td></tr>
+<tr><td>302 Found</td><td>Redirección</td><td>Datos inválidos → index.html?error=1</td></tr>
+<tr><td>304 Not Modified</td><td>Usar copia en caché</td><td>Recarga de index.html sin cambios</td></tr>
+<tr><td>405 Method Not Allowed</td><td>Método no aceptado</td><td>GET directo a procesar.php</td></tr>
+</tbody></table></div>
+<p>La respuesta 405 confirma <code>Allow: POST</code> (enviada por el código) y <code>Content-Type: text/html; charset=UTF-8</code> (de config.php). <code>session_start()</code> agrega <code>Cache-Control: no-store, no-cache, must-revalidate</code> y <code>Expires</code> de 1981 para que las páginas con sesión no se guarden en caché.</p>
+<div class="theory-table"><table><thead><tr><th>Servidor</th><th>Archivo de log</th><th>Contenido</th></tr></thead><tbody>
+<tr><td>Apache</td><td><code>apache\\logs\\access.log</code></td><td>Cada petición con método, ruta y código</td></tr>
+<tr><td>Apache</td><td><code>apache\\logs\\error.log</code></td><td>Errores y avisos de Apache/PHP</td></tr>
+<tr><td>Tomcat</td><td><code>logs\\catalina.AAAA-MM-DD.log</code></td><td>Arranque y despliegue (equivalente a catalina.out)</td></tr>
+<tr><td>Tomcat</td><td><code>logs\\localhost_access_log…txt</code></td><td>Peticiones HTTP atendidas</td></tr>
 </tbody></table></div></section>
+
+<section class="lesson-block"><h3>Paso 5: Comparación de arquitecturas PHP y JSP</h3><p>PHP interpreta cada script en cada petición y descarta todo al terminar; JSP se compila una vez a un servlet que permanece en memoria en la JVM y atiende muchas peticiones con hilos.</p>
+<div class="theory-table"><table><thead><tr><th>Aspecto</th><th>PHP (Apache + mod_php)</th><th>JSP (Tomcat 10.1)</th></tr></thead><tbody>
+<tr><td>Ciclo de vida</td><td>Por petición: parse → opcodes → execute → output → liberar memoria</td><td>Traducción → .class → instanciación → <code>jspInit()</code> → <code>_jspService()</code> por petición → <code>jspDestroy()</code></td></tr>
+<tr><td>Primera petición</td><td>Mismo costo que las demás</td><td>Más lenta: 528 ms medidos frente a 15–25 ms</td></tr>
+<tr><td>Memoria</td><td>Shared-nothing: nada sobrevive entre peticiones</td><td>Una instancia del servlet; las variables de <code>&lt;%! %&gt;</code> se comparten entre hilos</td></tr>
+<tr><td>Concurrencia</td><td>Procesos/hilos de Apache, cada uno aislado</td><td>Pool de hilos del conector (http-nio-8081)</td></tr>
+<tr><td>Estado / sesión</td><td><code>$_SESSION</code>; cookie PHPSESSID; datos en archivos</td><td><code>HttpSession</code>; cookie JSESSIONID; datos en memoria del contenedor</td></tr>
+<tr><td>Lectura de datos</td><td><code>$_POST</code> / <code>filter_input()</code></td><td><code>request.getParameter()</code> y EL</td></tr>
+<tr><td>Escape de salida</td><td><code>htmlspecialchars()</code></td><td><code>&lt;c:out&gt;</code> / <code>fn:escapeXml</code></td></tr>
+<tr><td>Despliegue</td><td>Copiar a <code>htdocs</code>; cambio inmediato</td><td>Carpeta o .war en <code>webapps</code>; recompila al detectar cambios</td></tr>
+<tr><td>Configuración</td><td>php.ini, httpd.conf</td><td>server.xml, web.xml</td></tr>
+<tr><td>Patrón MVC</td><td>Incipiente: config + vista HTML + procesar.php</td><td>Incipiente: lo ideal es mover la lógica a un Servlet</td></tr>
+</tbody></table></div>
+<div class="notice"><b>Conclusiones de la práctica 1.</b> Ambos servidores conviven gracias a puertos distintos; HTTP no guarda estado y el contador solo persistió con la sesión; la validación en servidor es obligatoria; el escape de salida neutralizó el XSS; y la diferencia de arquitectura se midió: 528 ms en la primera petición JSP frente a 15–25 ms.</div></section>
+
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA 2</p><h3>Sistema de registro de contacto (PHP y JSP)</h3><p>Recibe nombre y correo, los valida y sanitiza, los guarda en la sesión del usuario y responde con una tabla de registros. PHP: <code>index.html</code>, <code>procesar.php</code>, <code>registros.php</code>, <code>funciones.php</code>, <code>.htaccess</code> y páginas de error; responde 201 al registrar, 400 si los datos no son válidos y 405 si no se usa POST, con cookie de sesión HttpOnly y SameSite. JSP: <code>index.jsp</code>, <code>procesar.jsp</code>, <code>registros.jsp</code> (tabla con JSTL <code>&lt;c:forEach&gt;</code> y <code>&lt;c:out&gt;</code>) y <code>web.xml</code> con las páginas de error.</p>
+<div class="actions"><a class="lesson-repo" href="assets/semana09-registro-contacto-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab09-registro-contacto">Consultar el código en GitHub ↗</a></div>
+<p class="diagram-label">Diagrama · Flujo HTTP del sistema</p>
+${figW('semana09-b-fig07', 7, 'Cliente → DNS → TCP/IP → Request → Servidor → Backend → Response → Renderizado.')}</section>
+
+<section class="lesson-block"><h3>Despliegue y registro de contactos</h3>
+${figW('semana09-b-fig01', 1, 'Enlaces de despliegue en htdocs y webapps.')}
+${figW('semana09-b-fig02', 2, 'Arranque de Tomcat y despliegue de lab09-jsp.')}
+${figW('semana09-b-fig03', 3, 'Formulario PHP.', 'half')}
+${figW('semana09-b-fig04', 4, 'Registro guardado y tabla de la sesión (PHP).', 'half')}
+${figW('semana09-b-fig05', 5, 'Formulario JSP.', 'half')}
+${figW('semana09-b-fig06', 6, 'Registro guardado y tabla de la sesión (JSP).', 'half')}</section>
+
+<section class="lesson-block"><h3>Seguridad, pruebas y logs</h3>
+<div class="hook-cards">
+<div><b>Escape de salida</b><span><code>htmlspecialchars()</code> en PHP y <code>&lt;c:out&gt;</code> en JSP.</span></div>
+<div><b>Solo POST</b><span>Otros métodos reciben 405 con la cabecera <code>Allow</code>.</span></div>
+<div><b>Archivos protegidos</b><span><code>funciones.php</code> bloqueado con 403 y <code>WEB-INF</code> inaccesible.</span></div></div>
+${figW('semana09-b-fig08', 8, 'Respuesta HTTP con cabeceras: 405, Allow: POST y cookie HttpOnly/SameSite.')}
+${figW('semana09-b-fig09', 9, 'Resultado de las 16 pruebas HTTP automatizadas con curl: todas devolvieron el código esperado.')}
+${figW('semana09-b-fig10', 10, 'Página de error 404 personalizada (JSP).', 'half')}
+${figW('semana09-b-fig11', 11, 'Logs de acceso de Apache (arriba) y Tomcat (abajo).')}
+${figW('semana09-b-fig12', 12, 'Estructura de carpetas de php-app y jsp-app.', 'half')}</section>
+
+<section class="lesson-block"><h3>Problemas, IA y conclusión</h3>
+<div class="theory-table"><table><thead><tr><th>Problema</th><th>Solución manual</th></tr></thead><tbody>
+<tr><td>Apache y Tomcat usaban el puerto 8080</td><td>Conector de Tomcat cambiado a 8081 en <code>server.xml</code></td></tr>
+<tr><td><code>move</code> no copiaba Tomcat de D: a C: (acceso denegado)</td><td><code>move</code> no mueve carpetas entre discos; se usó <code>robocopy /E</code></td></tr>
+<tr><td><code>localhost:8080/lab09/</code> salía en blanco</td><td>Los archivos existían pero estaban vacíos; se escribió y guardó el código</td></tr>
+<tr><td><code>procesar.jsp</code> solo mostraba el nombre</td><td>El archivo se guardó incompleto; al completarlo Tomcat lo recompiló (528 ms)</td></tr>
+</tbody></table></div>
+<div class="notice"><b>Conclusión.</b> Formularios, sesiones y códigos de estado quedan como base para el desarrollo fullstack y el consumo de APIs de las semanas siguientes. La IA se usó como guía para configurar el entorno y verificar la comparación con documentación oficial; el código se escribió y probó manualmente.</div></section>
 </div>`;
 
 weeks[8].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Esta semana cambié de perspectiva, pasé del frontend al backend. Entender cómo el servidor recibe una petición, ejecuta lógica, consulta la base de datos y genera HTML me ayudó a cerrar el ciclo completo de una aplicación web. PHP y JSP son tecnologías distintas pero con el mismo objetivo: generar respuestas dinámicas en el servidor.</p><h3>¿Cómo lo aprendí?</h3><p>El laboratorio de despliegue fue clave. Configurar Apache para PHP y Tomcat para JSP me enseñó que el entorno de ejecución importa tanto como el código. Sin el servidor correcto, nada funciona.</p>`;
@@ -513,8 +660,8 @@ weeks[8].reflectionConfirmed = true;
 
 // Semana 10: Lenguaje Python.
 weeks[9].title = 'Lenguaje Python';
-weeks[9].theory = `
-<h3>Introducción a Python</h3><p>Python es un lenguaje de propósito general, interpretado y de tipado dinámico. Su filosofía prioriza la legibilidad del código. La indentación no es opcional: define los bloques de código.</p>
+weeks[9].theory = `<div class="hooks-theory">
+<section class="lesson-block"><h3>Introducción a Python</h3><p>Python es un lenguaje de propósito general, interpretado y de tipado dinámico. Su filosofía prioriza la legibilidad del código. La indentación no es opcional: define los bloques de código.</p><p class="diagram-label">Diagrama · Python en una vista</p><div class="hook-cards"><div><b>Interpretado</b><span>Se ejecuta línea a línea, sin compilar antes.</span></div><div><b>Tipado dinámico</b><span>El tipo depende del valor asignado.</span></div><div><b>Indentación</b><span>Los 4 espacios definen cada bloque de código.</span></div></div>
 <h4>Variables y cadenas</h4><pre><code># Variables (tipado dinámico)
 nombre = "Ana"
 edad = 22
@@ -538,8 +685,8 @@ if edad &gt;= 18:
     print("Mayor de edad")  # 4 espacios
     print("Puede votar")
 else:
-    print("Menor de edad")</code></pre>
-<h3>Tipos de datos</h3><p>Python tiene tipado dinámico: el tipo se asigna automáticamente según el valor. La función <code>type()</code> permite verificar el tipo de cualquier variable.</p>
+    print("Menor de edad")</code></pre></section>
+<section class="lesson-block"><h3>Tipos de datos</h3><p>Python tiene tipado dinámico: el tipo se asigna automáticamente según el valor. La función <code>type()</code> permite verificar el tipo de cualquier variable.</p>
 <div class="theory-table"><table><thead><tr><th>Tipo</th><th>Ejemplos</th><th>Descripción</th></tr></thead><tbody>
 <tr><td><code>int</code></td><td>42, -10, 0</td><td>Entero sin límite de tamaño</td></tr>
 <tr><td><code>float</code></td><td>3.14, -0.5, 1e10</td><td>Número de punto flotante</td></tr>
@@ -550,8 +697,8 @@ else:
 <tr><td><code>dict</code></td><td>{"k": "v", "n": 1}</td><td>Pares clave-valor, ordenado (3.7+)</td></tr>
 <tr><td><code>set</code></td><td>{1, 2, 3}</td><td>Colección sin duplicados, sin orden</td></tr>
 <tr><td><code>None</code></td><td>None</td><td>Ausencia de valor (como null)</td></tr>
-</tbody></table></div>
-<h3>Listas, tuplas y diccionarios</h3><p>Las colecciones son estructuras fundamentales de Python. La diferencia clave: las listas son mutables, las tuplas son inmutables y los diccionarios son pares clave-valor.</p>
+</tbody></table></div></section>
+<section class="lesson-block"><h3>Listas, tuplas y diccionarios</h3><p>Las colecciones son estructuras fundamentales de Python. La diferencia clave: las listas son mutables, las tuplas son inmutables y los diccionarios son pares clave-valor.</p><p class="diagram-label">Diagrama · Colecciones</p><div class="hook-grid"><div><code>list [ ]</code><span>Ordenada y mutable; admite duplicados</span></div><div><code>tuple ( )</code><span>Ordenada e inmutable</span></div><div><code>dict { }</code><span>Pares clave–valor para búsqueda rápida</span></div></div>
 <h4>list: mutable</h4><pre><code>frutas = ["manzana", "pera", "uva"]
 
 frutas.append("mango")   # agregar
@@ -577,8 +724,8 @@ persona["ciudad"] = "Lima"   # agregar clave
 del persona["activo"]        # eliminar clave
 persona.keys()               # claves
 persona.values()             # valores
-persona.items()              # pares (clave, valor)</code></pre>
-<h3>Condicionales y estructuras de control</h3>
+persona.items()              # pares (clave, valor)</code></pre></section>
+<section class="lesson-block"><h3>Condicionales y estructuras de control</h3>
 <h4>Condicionales</h4><pre><code>nota = 85
 
 if nota &gt;= 90:
@@ -610,8 +757,8 @@ while n &lt; 5:
     n += 1
     if n == 3:
         break     # sale del bucle
-    # continue    # salta a la siguiente</code></pre>
-<h3>Funciones</h3><p>Las funciones en Python son de primera clase. Soportan parámetros por defecto, argumentos variables (<code>*args</code>, <code>**kwargs</code>) y pueden retornar múltiples valores como tupla.</p>
+    # continue    # salta a la siguiente</code></pre></section>
+<section class="lesson-block"><h3>Funciones</h3><p>Las funciones en Python son de primera clase. Soportan parámetros por defecto, argumentos variables (<code>*args</code>, <code>**kwargs</code>) y pueden retornar múltiples valores como tupla.</p>
 <h4>Declaración y retorno</h4><pre><code>def saludar(nombre, saludo="Hola"):
     """Docstring: descripción"""
     return f"{saludo}, {nombre}!"
@@ -636,9 +783,9 @@ sorted(nums, key=lambda x: -x)</code></pre>
     return min(lista), max(lista)
 
 minimo, maximo = min_max([3, 1, 7, 2])
-# minimo = 1, maximo = 7</code></pre>
-<h3>Programación orientada a objetos</h3>
-<h4>Clases, atributos e instancias</h4><p>Una clase es el molde; la instancia es el objeto creado a partir de ese molde. <code>__init__</code> es el constructor y <code>self</code> referencia a la instancia.</p>
+# minimo = 1, maximo = 7</code></pre></section>
+<section class="lesson-block"><h3>Programación orientada a objetos</h3>
+<h4>Clases, atributos e instancias</h4><p>Una clase es el molde; la instancia es el objeto creado a partir de ese molde. <code>__init__</code> es el constructor y <code>self</code> referencia a la instancia.</p><p class="diagram-label">Diagrama · Pilares de la POO</p><div class="hook-grid"><div><code>Clase</code><span>Molde con atributos y métodos</span></div><div><code>Herencia</code><span>La subclase reutiliza a la clase base (simple o múltiple)</span></div><div><code>Encapsulamiento</code><span>Atributos protegidos con <code>@property</code> y validación</span></div><div><code>Polimorfismo</code><span>Mismo método, comportamiento según la clase</span></div></div>
 <pre><code>class Animal:
     # Atributo de clase (compartido)
     reino = "Animalia"
@@ -687,8 +834,8 @@ class C(A, B):
 <h4>Polimorfismo</h4><pre><code># Mismo método, comportamiento distinto según la clase
 animales = [Perro("Rex"), Gato("Luna"), Pato("Donald")]
 for a in animales:
-    print(a.hablar())   # cada uno responde a su manera</code></pre>
-<h3>Excepciones y módulos</h3><p>Las excepciones manejan errores en tiempo de ejecución con <code>try/except/finally</code>. Los módulos permiten organizar y reutilizar código separándolo en archivos.</p>
+    print(a.hablar())   # cada uno responde a su manera</code></pre></section>
+<section class="lesson-block"><h3>Excepciones y módulos</h3><p>Las excepciones manejan errores en tiempo de ejecución con <code>try/except/finally</code>. Los módulos permiten organizar y reutilizar código separándolo en archivos.</p><p class="diagram-label">Diagrama · Flujo de try / except</p><div class="hook-flow"><span><b>try</b><br>código riesgoso</span><i>→</i><span><b>except</b><br>captura el error</span><i>→</i><span><b>else</b><br>si no hubo error</span><i>→</i><span><b>finally</b><br>siempre se ejecuta</span></div>
 <h4>Manejo de excepciones</h4><pre><code>try:
     resultado = 10 / 0
 except ZeroDivisionError:
@@ -716,35 +863,161 @@ from datetime import datetime
 from random import randint, choice
 
 # Módulo propio (utils.py)
-from utils import formatear_fecha</code></pre>
-`;
-weeks[9].labHtml = `<div class="week10-lab">
-<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 10 · INFORMES</p><h3>Python y API REST con Node.js</h3><p>Dos prácticas de laboratorio: un sistema de gestión de productos por línea de comandos en Python, con programación orientada a objetos, y una API RESTful de productos con Node.js, Express y MySQL.</p></section>
+from utils import formatear_fecha</code></pre></section>
+</div>`;
 
-<section class="lesson-block"><h3>Práctica 1: sistema de gestión de productos (CLI en Python)</h3><p>Se refactorizó el código base de la guía para aplicar POO, excepciones personalizadas y una organización modular. El proyecto se divide en <code>main.py</code>, el paquete <code>models</code> (Producto, Electronico, Libro y DescuentoMixin) y el paquete <code>utils</code> (excepciones, validadores y formateadores).</p>
-<ul>
-<li><strong>Herencia y MRO:</strong> <code>Electronico</code> y <code>Libro</code> heredan de <code>Producto</code>. <code>DescuentoMixin</code> se combina con ambas mediante herencia múltiple (<code>ElectronicoOferta</code> y <code>LibroOferta</code>), con constructores cooperativos y <code>super()</code>.</li>
-<li><strong>Encapsulamiento:</strong> atributos protegidos con <code>@property</code> y setters que validan el rango; el autor del libro es privado.</li>
-<li><strong>Polimorfismo:</strong> <code>calcular_precio_final()</code> se sobrescribe en cada clase. Por ejemplo, un electrónico de S/ 2000 con 20 % de oferta cuesta 2000 × 1.18 × 0.80 = S/ 1,888.00.</li>
-<li><strong>Excepciones:</strong> jerarquía propia (<code>ProductoError</code>, <code>ValidationError</code>, <code>NotFoundError</code>) y un menú que captura los errores con <code>try/except/else/finally</code> y los registra en <code>app.log</code>.</li>
-<li><strong>Calidad:</strong> 13 pruebas unitarias con <code>unittest</code> (6 de ruta feliz y 7 de error), formato con Black y Pylint con 10.00/10.</li>
-</ul>
+weeks[9].labHtml = `<div class="week10-lab">
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 10 · INFORMES</p><h3>Python y API REST con Node.js</h3><p>Dos prácticas individuales: un sistema de gestión de productos por línea de comandos en Python (POO, excepciones y módulos) y una API RESTful de productos con Node.js, Express y MySQL.</p>
+<p class="diagram-label">Diagrama · Las dos prácticas</p><div class="hook-cards two">
+<div><b>Práctica 1 · Python CLI</b><span>Python 3.13 · herencia simple y múltiple · @property · polimorfismo · excepciones propias · unittest · Black · Pylint.</span></div>
+<div><b>Práctica 2 · API REST</b><span>Node.js v24 · Express · mysql2/promise (pool) · dotenv · cors · nodemon · MySQL (XAMPP) · REST Client.</span></div></div></section>
+
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA 1</p><h3>Sistema de gestión de productos (CLI en Python)</h3><p>Se refactorizó el código base de la guía para aplicar POO, excepciones personalizadas y organización modular.</p>
 <div class="actions"><a class="lesson-repo" href="assets/semana10-sistema-productos-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab10-sistema-productos">Consultar el código en GitHub ↗</a></div></section>
 
-<section class="lesson-block"><h3>Práctica 2: API RESTful de productos (Node.js, Express y MySQL)</h3><p>Servidor backend con arquitectura MVC (<code>config</code>, <code>controllers</code> y <code>routes</code>) conectado a la base <code>db_lab10</code> de MySQL mediante un pool de conexiones de <code>mysql2/promise</code>.</p>
-<div class="theory-table"><table><thead><tr><th>Método</th><th>Ruta</th><th>Propósito</th><th>Éxito</th></tr></thead><tbody>
-<tr><td>GET</td><td><code>/api/productos</code></td><td>Listar productos activos</td><td>200</td></tr>
-<tr><td>GET</td><td><code>/api/productos/:id</code></td><td>Obtener un producto</td><td>200</td></tr>
-<tr><td>POST</td><td><code>/api/productos</code></td><td>Crear producto</td><td>201</td></tr>
-<tr><td>PUT</td><td><code>/api/productos/:id</code></td><td>Actualizar producto</td><td>200</td></tr>
-<tr><td>DELETE</td><td><code>/api/productos/:id</code></td><td>Eliminación lógica (<code>activo = 0</code>)</td><td>200</td></tr>
+<section class="lesson-block"><h3>Paso 1: Entorno y repositorio</h3><p>Se instaló Python 3.13 (la guía exige 3.11 o superior), Black 26.10 y Pylint 4.1 con pip, y se creó la estructura del proyecto con un repositorio Git enlazado a GitHub.</p>
+${figW('semana10-a-fig01', 1, 'Instalación de Black y Pylint con pip.')}
+${figW('semana10-a-fig02', 2, 'Primer commit con la estructura del proyecto y push a GitHub.')}
+<pre><code>lab10-sistema-productos/
+├── main.py                 # Orquestador CLI
+├── models/
+│   ├── __init__.py
+│   └── producto.py         # Producto, Electronico, Libro, DescuentoMixin
+├── utils/
+│   ├── exceptions.py       # ProductoError, ValidationError, NotFoundError
+│   ├── validators.py       # Validación y sanitización
+│   └── formatters.py       # Formato de moneda y títulos
+├── tests/test_productos.py # 13 pruebas unitarias
+└── requirements.txt        # python&gt;=3.11</code></pre></section>
+
+<section class="lesson-block"><h3>Paso 2: Diseño orientado a objetos</h3>
+<p class="diagram-label">Diagrama · Jerarquía de clases</p><div class="hook-flow"><span><b>Producto</b><br>_nombre · _precio_base · _stock</span><i>→</i><span><b>Electronico</b><br>garantía · IGV 18 %</span><i>+</i><span><b>DescuentoMixin</b><br>_descuento_pct</span><i>→</i><span><b>ElectronicoOferta</b></span></div>
+<div class="hook-flow"><span><b>Producto</b></span><i>→</i><span><b>Libro</b><br>__autor privado · _es_texto</span><i>+</i><span><b>DescuentoMixin</b></span><i>→</i><span><b>LibroOferta</b></span></div>
+<div class="theory-table"><table><thead><tr><th>Clase</th><th>Responsabilidad</th></tr></thead><tbody>
+<tr><td><code>Producto</code></td><td>Clase base; valida en los setters; <code>calcular_precio_final()</code> lanza <code>NotImplementedError</code></td></tr>
+<tr><td><code>Electronico</code></td><td>Precio + IGV 18 %; −5 % si el stock supera 50</td></tr>
+<tr><td><code>Libro</code></td><td>Precio base; −10 % si es libro de texto</td></tr>
+<tr><td><code>DescuentoMixin</code></td><td>Aplica un % de oferta (0–50) sobre el precio de la siguiente clase del MRO</td></tr>
+<tr><td><code>ElectronicoOferta</code> / <code>LibroOferta</code></td><td>Herencia múltiple: Mixin + clase concreta</td></tr>
 </tbody></table></div>
-<ul>
-<li><strong>Seguridad:</strong> todas las consultas usan <code>pool.execute()</code> con placeholders <code>?</code> (prepared statements), lo que evita la inyección SQL. Las credenciales están en <code>.env</code>, excluido del repositorio con <code>.gitignore</code>.</li>
-<li><strong>Errores:</strong> cada controlador responde con el código adecuado (400, 404 o 500) y un mensaje JSON; los errores 500 no muestran el stack trace al cliente.</li>
-<li><strong>Pruebas:</strong> 8 peticiones con REST Client de VS Code que cubren los cuatro verbos y los casos de error. Todas devolvieron el código esperado, incluido el 500 con MySQL detenido.</li>
-</ul>
+<p><strong>Encapsulamiento.</strong> Atributos protegidos (<code>_attr</code>), autor privado (<code>__autor</code> → <code>_Libro__autor</code>) y acceso con <code>@property</code>; cada setter valida el rango y, si es inválido, lanza <code>ValidationError</code> sin cambiar el estado.</p>
+<div class="theory-table"><table><thead><tr><th>Atributo</th><th>Regla</th></tr></thead><tbody>
+<tr><td>nombre</td><td>2 a 60 caracteres, espacios normalizados</td></tr>
+<tr><td>precio_base</td><td>0.01 a 100 000</td></tr>
+<tr><td>stock</td><td>Entero de 0 a 10 000</td></tr>
+<tr><td>garantia_meses</td><td>Entero de 0 a 60</td></tr>
+<tr><td>autor</td><td>Mínimo 3 letras, sin números (se capitaliza)</td></tr>
+<tr><td>descuento_pct</td><td>0 a 50 %</td></tr>
+</tbody></table></div>
+<p><strong>Polimorfismo y MRO.</strong> <code>calcular_precio_final()</code> se sobrescribe en cada subclase y el menú lo llama sin conocer el tipo. Para <code>ElectronicoOferta</code> el orden es ElectronicoOferta → DescuentoMixin → Electronico → Producto → object (linealización C3): <code>super()</code> en el Mixin apunta a la siguiente clase del MRO, que calcula el precio con IGV y lo devuelve para aplicar la oferta. Los constructores son cooperativos con <code>super().__init__(**kwargs)</code>.</p>
+${figW('semana10-a-fig03', 3, 'Prueba de modelos: polimorfismo, MRO, ValidationError y __del__.')}
+<div class="notice"><b>Herencia frente a composición.</b> Se eligió herencia porque Electronico y Libro «son» productos y solo difieren en el precio; el descuento es un Mixin para mostrar herencia múltiple. Si un producto pudiera combinar o cambiar promociones en ejecución, la composición sería más flexible.</div></section>
+
+<section class="lesson-block"><h3>Paso 3: Validaciones y excepciones</h3><p>Jerarquía propia: <code>ProductoError</code> hereda de <code>Exception</code>, y de ella <code>ValidationError</code> y <code>NotFoundError</code>. <code>utils/validators.py</code> sanitiza la entrada y lanza <code>ValidationError</code> ante datos inválidos.</p>
+<div class="theory-table"><table><thead><tr><th>Bloque en main.py</th><th>Función</th></tr></thead><tbody>
+<tr><td><code>try</code></td><td>Ejecuta la opción del menú</td></tr>
+<tr><td><code>except ValidationError</code> / <code>NotFoundError</code></td><td>Muestra el aviso y registra en <code>app.log</code></td></tr>
+<tr><td><code>except KeyboardInterrupt/EOFError</code></td><td>Cierre limpio con Ctrl+C</td></tr>
+<tr><td><code>except Exception</code></td><td>Registra el traceback en <code>app.log</code> (no se silencia)</td></tr>
+<tr><td><code>else</code> · <code>finally</code></td><td>Registra la operación exitosa · cuenta cada operación</td></tr>
+</tbody></table></div>
+${figW('semana10-a-fig04', 4, 'Prueba de los validadores y commit del paquete utils.')}</section>
+
+<section class="lesson-block"><h3>Paso 4: Ejecución del sistema</h3>
+${figW('semana10-a-fig05', 5, 'Menú principal del sistema.')}
+${figW('semana10-a-fig06', 6, 'Registro de un libro de texto con oferta (LibroOferta).')}
+${figW('semana10-a-fig07', 7, 'Registro de un electrónico con oferta (ElectronicoOferta).')}
+${figW('semana10-a-fig08', 8, 'Registro de un libro general (Libro).')}
+${figW('semana10-a-fig09', 9, 'Listado del inventario con representación uniforme (__str__).')}
+${figW('semana10-a-fig10', 10, 'Precio final del libro: 200 × 0.90 × 0.90 = S/ 162.00, con su MRO.')}
+${figW('semana10-a-fig11', 11, 'Precio final del electrónico: 2000 × 1.18 × 0.80 = S/ 1,888.00, con su MRO.')}
+<div class="notice"><b>Excepción 1 · ValidationError.</b> Se ingresó «n» en la garantía: el sistema captura el error y vuelve al menú.</div>
+${figW('semana10-a-fig12', 12, 'Se ingresó «n» en la garantía; el sistema captura ValidationError y vuelve al menú.')}
+<div class="notice"><b>Excepción 2 · NotFoundError.</b> Búsqueda del ID 99, inexistente.</div>
+${figW('semana10-a-fig13', 13, 'Búsqueda del ID 99 inexistente; el sistema captura NotFoundError.')}
+${figW('semana10-a-fig14', 14, 'Salida del sistema y ejecución de __del__ en cada instancia.')}</section>
+
+<section class="lesson-block"><h3>Paso 5: Pruebas y control de calidad</h3><p>13 pruebas con <code>unittest</code>: 6 de ruta feliz (IGV, descuento por stock, libro de texto, Mixin y MRO, polimorfismo y validadores) y 7 de error (precio negativo, garantía fuera de rango, autor con números, formato numérico, categoría inválida, ID inexistente y setter que protege el estado).</p>
+${figW('semana10-a-fig15', 15, 'Ejecución de las 13 pruebas unitarias: OK.')}
+${figW('semana10-a-fig16', 16, 'Formateo del código con Black según PEP 8.')}
+${figW('semana10-a-fig17', 17, 'Pylint con calificación 10.00/10 y pruebas en OK.')}
+<div class="notice"><b>Mejoras al código base.</b> Respaldo de <code>typing.override</code> para Python 3.11; parámetro <code>es_texto</code> en Libro; <code>validar_numero</code> captura también TypeError y encadena la excepción; <code>except Exception</code> ya no se silencia; se usa <code>else</code> y <code>finally</code>; <code>__del__</code> solo informa.</div></section>
+
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA 2</p><h3>API RESTful de productos (Node.js, Express y MySQL)</h3><p>Servidor backend con arquitectura MVC (<code>config</code>, <code>controllers</code> y <code>routes</code>) conectado a la base <code>db_lab10</code> mediante un pool de <code>mysql2/promise</code>.</p>
+<p class="diagram-label">Diagrama · Flujo de datos</p><div class="hook-flow"><span>REST Client<br>petición HTTP</span><i>→</i><span>Rutas<br>productosRoutes</span><i>→</i><span>Controlador<br>productosController</span><i>→</i><span>Pool mysql2<br>execute( ? )</span><i>→</i><span>MySQL<br>db_lab10</span></div>
 <div class="actions"><a class="lesson-repo" href="assets/semana10-api-productos-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab10-api-productos">Consultar el código en GitHub ↗</a></div></section>
+
+<section class="lesson-block"><h3>Paso 1: Setup del proyecto y estructura MVC</h3><p>Se inicializó con <code>npm init</code>, se instalaron express, mysql2, cors y dotenv (nodemon como dependencia de desarrollo) y se crearon <code>src/config</code>, <code>src/controllers</code> y <code>src/routes</code>. Las credenciales están en <code>.env</code>, excluido junto con <code>node_modules</code> mediante <code>.gitignore</code>.</p>
+<pre><code>npm init -y
+npm install express mysql2 cors dotenv
+npm install -D nodemon</code></pre>
+${figW('semana10-b-fig01', 1, 'Inicialización con npm init e instalación de dependencias.')}
+${figW('semana10-b-fig02', 2, 'git status: .env y node_modules quedan excluidos por .gitignore.')}
+${figW('semana10-b-fig03', 3, 'Estructura del proyecto en VS Code y push al repositorio.')}</section>
+
+<section class="lesson-block"><h3>Paso 2: Base de datos y pool de conexiones</h3><p>Con MySQL iniciado en XAMPP se ejecutó en phpMyAdmin <code>database/db_lab10.sql</code>, que crea la base, la tabla <code>productos</code> (con <code>CHECK</code> en precio y stock y la columna <code>activo</code> para eliminación lógica) y 3 registros de prueba.</p>
+<pre><code>const pool = mysql.createPool({
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT) || 3306,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0,
+});</code></pre>
+<p>El pool mantiene hasta 10 conexiones abiertas y las reutiliza. Al iniciar, el servidor verifica la conexión con <code>ping()</code> y solo entonces empieza a escuchar.</p>
+${figW('semana10-b-fig04', 4, 'Ejecución del script: base, tabla y 3 registros insertados.')}
+${figW('semana10-b-fig05', 5, 'Servidor activo: el endpoint /api/health responde en JSON.', 'half')}</section>
+
+<section class="lesson-block"><h3>Pasos 3 y 4: Endpoints RESTful y manejo de errores</h3>
+<div class="theory-table"><table><thead><tr><th>Método</th><th>Ruta</th><th>Propósito</th><th>Éxito</th><th>Errores</th></tr></thead><tbody>
+<tr><td>GET</td><td><code>/api/productos</code></td><td>Listar productos activos</td><td>200</td><td>500</td></tr>
+<tr><td>GET</td><td><code>/api/productos/:id</code></td><td>Obtener un producto</td><td>200</td><td>400, 404, 500</td></tr>
+<tr><td>POST</td><td><code>/api/productos</code></td><td>Crear producto</td><td>201</td><td>400, 500</td></tr>
+<tr><td>PUT</td><td><code>/api/productos/:id</code></td><td>Actualizar</td><td>200</td><td>400, 404, 500</td></tr>
+<tr><td>DELETE</td><td><code>/api/productos/:id</code></td><td>Eliminación lógica (<code>?tipo=fisica</code> borra la fila)</td><td>200</td><td>400, 404, 500</td></tr>
+</tbody></table></div>
+<div class="notice"><b>Prevención de inyección SQL.</b> Todas las consultas usan <code>pool.execute()</code> con placeholders <code>?</code>: los valores viajan separados de la sentencia, así un id como «1 OR 1=1» es un dato y no código. Con <code>query()</code> y concatenación el ataque sería posible.</div>
+<p>Cada controlador usa <code>try/catch</code> y responde con <code>res.status(codigo).json({ error })</code>. Los errores 500 se registran en la consola, pero al cliente solo llega un mensaje genérico, sin stack trace; un middleware global devuelve 400 si el body no es JSON válido y 404 para rutas inexistentes.</p>
+<pre><code>async function obtenerProducto(req, res) {
+  try {
+    const { id } = req.params;
+    if (!idValido(id)) {
+      return res.status(400).json({ error: 'El id debe ser un número entero positivo' });
+    }
+    const [filas] = await pool.execute(
+      'SELECT ... FROM productos WHERE id = ? AND activo = 1', [id]);
+    if (filas.length === 0) {
+      return res.status(404).json({ error: 'Producto no encontrado' });
+    }
+    res.status(200).json(filas[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al obtener el producto' });
+  }
+}</code></pre></section>
+
+<section class="lesson-block"><h3>Paso 5: Pruebas con REST Client</h3><p><code>pruebas.http</code> reúne 8 peticiones documentadas que cubren los cuatro verbos y los casos de error. En todas el encabezado es <code>Content-Type: application/json; charset=utf-8</code>.</p>
+<div class="theory-table"><table><thead><tr><th>#</th><th>Petición</th><th>Esperado</th><th>Obtenido</th></tr></thead><tbody>
+<tr><td>1</td><td>GET /api/productos</td><td>200</td><td>200 OK</td></tr>
+<tr><td>2</td><td>GET /api/productos/1</td><td>200</td><td>200 OK</td></tr>
+<tr><td>3</td><td>POST /api/productos</td><td>201</td><td>201 Created</td></tr>
+<tr><td>4</td><td>PUT /api/productos/4</td><td>200</td><td>200 OK</td></tr>
+<tr><td>5</td><td>DELETE /api/productos/4</td><td>200</td><td>200 OK</td></tr>
+<tr><td>6</td><td>GET /api/productos/999</td><td>404</td><td>404 Not Found</td></tr>
+<tr><td>7</td><td>POST con datos inválidos</td><td>400</td><td>400 Bad Request</td></tr>
+<tr><td>8</td><td>GET con MySQL detenido</td><td>500</td><td>500 Internal Server Error</td></tr>
+</tbody></table></div>
+${figW('semana10-b-fig06', 6, 'GET /api/productos → 200 OK con Content-Type application/json.', 'half')}
+${figW('semana10-b-fig07', 7, 'GET /api/productos/1 → 200 OK.', 'half')}
+${figW('semana10-b-fig08', 8, 'POST /api/productos → 201 Created (id 4).', 'half')}
+${figW('semana10-b-fig09', 9, 'PUT /api/productos/4 → 200 OK, producto actualizado.', 'half')}
+${figW('semana10-b-fig10', 10, 'DELETE /api/productos/4 → 200 OK, eliminación lógica.', 'half')}
+${figW('semana10-b-fig11', 11, 'GET /api/productos/999 → 404 Not Found.', 'half')}
+${figW('semana10-b-fig12', 12, 'POST con datos inválidos → 400 Bad Request.', 'half')}
+${figW('semana10-b-fig13', 13, 'GET con MySQL detenido → 500 Internal Server Error, sin stack trace.', 'half')}
+<div class="notice"><b>Conclusión.</b> La práctica 1 mostró cómo herencia, encapsulamiento y polimorfismo mantienen objetos válidos, y cómo Black, Pylint (10/10) y las pruebas aseguran calidad. La práctica 2 cerró el flujo cliente → API → base de datos con prepared statements y respuestas de error controladas. La IA se usó solo para estructura base y consultas de configuración, marcadas con comentarios <code>// IA:</code>.</div></section>
 </div>`;
 
 weeks[9].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Python me resultó más accesible que JavaScript por su sintaxis limpia. La indentación obligatoria que al principio parecía una restricción terminó siendo una ventaja: el código queda visualmente organizado sin esfuerzo extra. La POO en Python se siente más directa que en otros lenguajes gracias a la claridad de self y los métodos especiales.</p><h3>¿Cómo lo aprendí?</h3><p>Practicando los conceptos uno por uno: primero tipos y colecciones, luego funciones y finalmente clases. Ver cómo el polimorfismo permite tratar objetos distintos de forma uniforme fue el momento en que la orientación a objetos terminó de tener sentido para mí.</p>`;
@@ -752,26 +1025,15 @@ weeks[9].reflectionConfirmed = true;
 
 
 // Semana 11: Django — MTV, URLs, Vistas, Plantillas y Modelos.
-weeks[10].theory = `
-<section class="lesson-block"><h3>Patrón MTV de Django</h3><p>Django sigue el patrón MTV (Model-Template-View), una variante del MVC clásico. El URL dispatcher actúa como controlador y dirige las peticiones a la vista correcta.</p>
-<div class="theory-table"><table><thead><tr><th>Capa MTV</th><th>Archivo</th><th>Responsabilidad</th></tr></thead><tbody>
-<tr><td><strong>Model</strong></td><td><code>models.py</code></td><td>ORM — define y accede a la base de datos</td></tr>
-<tr><td><strong>Template</strong></td><td><code>templates/*.html</code></td><td>HTML con etiquetas y filtros Django</td></tr>
-<tr><td><strong>View</strong></td><td><code>views.py</code></td><td>Lógica de petición y respuesta</td></tr>
-<tr><td><strong>URLs</strong></td><td><code>urls.py</code></td><td>URL dispatcher — asocia rutas con vistas</td></tr>
-</tbody></table></div>
-<p>El flujo de una petición: <strong>Request → urls.py → View → Model → Template → Response</strong>.</p></section>
+weeks[10].theory = `<div class="hooks-theory">
+<section class="lesson-block"><h3>Introducción a Django: el patrón MTV</h3><p>Django es un framework web de Python «con baterías incluidas». Sigue el patrón MTV (Model-Template-View), una variante del MVC clásico: el URL dispatcher actúa como controlador y dirige cada petición a la vista correcta.</p>
+<p class="diagram-label">Diagrama · MTV frente a MVC</p><div class="hook-grid"><div><code>Model</code><span>models.py · ORM: define y consulta la base de datos (MVC: Modelo)</span></div><div><code>Template</code><span>templates/*.html · presentación con etiquetas y filtros (MVC: Vista)</span></div><div><code>View</code><span>views.py · lógica de petición y respuesta (MVC: Controlador)</span></div><div><code>URLs</code><span>urls.py · URL dispatcher: asocia rutas con vistas</span></div></div>
+<p class="diagram-label">Diagrama · Recorrido de una petición</p><div class="hook-flow"><span>Request</span><i>→</i><span>urls.py</span><i>→</i><span>View</span><i>→</i><span>Model (ORM)</span><i>→</i><span>Template</span><i>→</i><span>Response</span></div>
+<div class="notice"><b>Idea clave.</b> En Django la <em>View</em> equivale al controlador de MVC; lo que en MVC se llama «vista» (la presentación) es el <em>Template</em>.</div></section>
 
-<section class="lesson-block"><h3>Instalación y estructura del proyecto</h3><p>Django organiza el código en un proyecto principal y múltiples aplicaciones independientes. Cada app tiene sus propios modelos, vistas, URLs y plantillas.</p>
-<div class="theory-table"><table><thead><tr><th>Comando</th><th>Función</th></tr></thead><tbody>
-<tr><td><code>pip install django</code></td><td>Instalar Django en el entorno virtual</td></tr>
-<tr><td><code>django-admin startproject miproyecto</code></td><td>Crear el proyecto principal</td></tr>
-<tr><td><code>python manage.py startapp blog</code></td><td>Crear una aplicación dentro del proyecto</td></tr>
-<tr><td><code>python manage.py runserver</code></td><td>Iniciar el servidor de desarrollo</td></tr>
-<tr><td><code>python manage.py makemigrations</code></td><td>Generar archivos de migración</td></tr>
-<tr><td><code>python manage.py migrate</code></td><td>Aplicar las migraciones a la base de datos</td></tr>
-</tbody></table></div>
-<pre><code>miproyecto/
+<section class="lesson-block"><h3>Instalación y estructura del proyecto (CLI)</h3><p>Django organiza el código en un proyecto principal y múltiples aplicaciones independientes. Cada app tiene sus propios modelos, vistas, URLs y plantillas. <code>manage.py</code> es el orquestador de todos los comandos.</p>
+<p class="diagram-label">Diagrama · Comandos del CLI</p><div class="hook-grid"><div><code>pip install django</code><span>Instala Django en el entorno virtual</span></div><div><code>django-admin startproject</code><span>Crea el proyecto principal</span></div><div><code>manage.py startapp blog</code><span>Crea una aplicación dentro del proyecto</span></div><div><code>manage.py runserver</code><span>Inicia el servidor de desarrollo</span></div><div><code>manage.py makemigrations</code><span>Genera los archivos de migración</span></div><div><code>manage.py migrate</code><span>Aplica las migraciones a la base de datos</span></div></div>
+<p class="diagram-label">Diagrama · Estructura de carpetas</p><pre><code>miproyecto/
 ├── manage.py           ← CLI del proyecto
 ├── miproyecto/
 │   ├── settings.py     ← Configuración
@@ -782,13 +1044,19 @@ weeks[10].theory = `
     ├── views.py        ← Vistas
     ├── urls.py         ← URLs de la app
     ├── admin.py        ← Panel admin
-    └── templates/      ← Plantillas HTML</code></pre></section>
+    └── templates/      ← Plantillas HTML</code></pre>
+<div class="notice"><b>Registrar la app.</b> Una app recién creada no se usa hasta añadirla a <code>INSTALLED_APPS</code> en settings.py.</div></section>
 
-<section class="lesson-block"><h3>Gestión de URLs y Vistas</h3><p>Las URLs se definen en <code>urls.py</code> y apuntan a vistas. Cada ruta recibe un <code>name</code> para poder referenciarse con <code>{% url %}</code> sin escribir rutas literales. Las vistas pueden ser funciones (FBV) o clases (CBV).</p>
-<div class="theory-table"><table><thead><tr><th>Tipo</th><th>Cuándo usarlo</th></tr></thead><tbody>
-<tr><td><strong>FBV</strong> (vista basada en función)</td><td>Páginas simples, lógica directa, control total del flujo</td></tr>
-<tr><td><strong>CBV</strong> (vista basada en clase)</td><td>Listados, formularios, operaciones CRUD — reduce código repetitivo</td></tr>
-</tbody></table></div>
+<section class="lesson-block"><h3>URLs y vistas: FBV y CBV</h3><p>Las URLs se definen en <code>urls.py</code> y apuntan a vistas. Cada ruta recibe un <code>name</code> para referenciarla con <code>{% url %}</code> sin escribir rutas literales; <code>include()</code> delega las rutas de una app.</p>
+<p class="diagram-label">Diagrama · FBV frente a CBV</p><div class="hook-cards two">
+<div><b>FBV · vista basada en función</b><span>Páginas simples, lógica directa, control total del flujo.</span><pre><code>def inicio(request):
+    posts = Post.objects.all()
+    return render(request, "blog/inicio.html",
+                  {"posts": posts})</code></pre></div>
+<div><b>CBV · vista basada en clase</b><span>Listados, formularios y CRUD: reduce código repetitivo.</span><pre><code>class PostListView(ListView):
+    model = Post
+    template_name = "blog/lista.html"
+    context_object_name = "posts"</code></pre></div></div>
 <pre><code># urls.py
 from django.urls import path, include
 from . import views
@@ -799,59 +1067,38 @@ urlpatterns = [
     path("post/&lt;int:pk&gt;/", views.detalle, name="detalle"),
 ]
 
-# FBV
-def inicio(request):
-    posts = Post.objects.all()
-    return render(request, "blog/inicio.html", {"posts": posts})
+# Personalizar una CBV
+def get_queryset(self):
+    return Post.objects.filter(publicado=True)
 
-# CBV con ListView
-class PostListView(ListView):
-    model = Post
-    template_name = "blog/lista.html"
-    context_object_name = "posts"
+def get_context_data(self, **kwargs):
+    context = super().get_context_data(**kwargs)
+    context["categorias"] = Categoria.objects.all()
+    return context</code></pre>
+<div class="notice"><b>Cuándo usar cada una.</b> FBV para lo directo; CBV cuando el patrón se repite (listar, detallar, crear) y basta con sobrescribir <code>get_queryset()</code> o <code>get_context_data()</code>.</div></section>
 
-    def get_queryset(self):
-        return Post.objects.filter(publicado=True)
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["categorias"] = Categoria.objects.all()
-        return context</code></pre></section>
-
-<section class="lesson-block"><h3>Plantillas — Herencia, Etiquetas y Filtros</h3><p>El motor de plantillas de Django genera HTML dinámico con herencia de bloques, etiquetas de control y filtros para formatear datos.</p>
-<pre><code>&lt;!-- base.html --&gt;
-&lt;title&gt;{% block title %}Sitio{% endblock %}&lt;/title&gt;
+<section class="lesson-block"><h3>Plantillas: bloques, herencia, etiquetas y filtros</h3><p>El motor de plantillas genera HTML dinámico con herencia de bloques, etiquetas de control y filtros para dar formato a los datos.</p>
+<p class="diagram-label">Diagrama · Herencia de plantillas</p><div class="hook-cards two">
+<div><b>base.html · plantilla madre</b><pre><code>&lt;title&gt;{% block title %}Sitio{% endblock %}&lt;/title&gt;
 &lt;main&gt;
   {% block content %}{% endblock %}
-&lt;/main&gt;
-
-&lt;!-- blog.html --&gt;
-{% extends "base.html" %}
+&lt;/main&gt;</code></pre></div>
+<div><b>blog.html · plantilla hija</b><pre><code>{% extends "base.html" %}
 {% block title %}Blog{% endblock %}
 {% block content %}
-  {% for post in posts %}
-    &lt;h2&gt;{{ post.titulo }}&lt;/h2&gt;
-    &lt;p&gt;{{ post.contenido|truncatewords:20 }}&lt;/p&gt;
-    {% if post.publicado %}&lt;span&gt;Publicado&lt;/span&gt;{% endif %}
-  {% empty %}
-    &lt;p&gt;No hay entradas.&lt;/p&gt;
-  {% endfor %}
-{% endblock %}</code></pre>
-<div class="theory-table"><table><thead><tr><th>Elemento</th><th>Uso</th></tr></thead><tbody>
-<tr><td><code>{% extends %}</code> / <code>{% block %}</code></td><td>Herencia — las plantillas hijas rellenan los bloques de la madre</td></tr>
-<tr><td><code>{% url 'nombre' %}</code></td><td>Genera la URL de una ruta por su name, sin escribirla a mano</td></tr>
-<tr><td><code>{% for %}</code> / <code>{% empty %}</code></td><td>Recorre una colección; empty se muestra si está vacía</td></tr>
-<tr><td><code>{% if %}</code> / <code>{% elif %}</code> / <code>{% else %}</code></td><td>Condicionales para mostrar o no contenido</td></tr>
-<tr><td><code>{{ valor|upper }}</code></td><td>Filtro: convierte a mayúsculas</td></tr>
-<tr><td><code>{{ texto|truncatewords:20 }}</code></td><td>Filtro: acorta el texto a 20 palabras</td></tr>
-<tr><td><code>{{ fecha|date:"d/m/Y" }}</code></td><td>Filtro: formatea una fecha</td></tr>
-<tr><td><code>{{ precio|floatformat:2 }}</code></td><td>Filtro: redondea a 2 decimales</td></tr>
-</tbody></table></div></section>
+  ...
+{% endblock %}</code></pre></div></div>
+<pre><code>{% for post in posts %}
+  &lt;h2&gt;{{ post.titulo }}&lt;/h2&gt;
+  &lt;p&gt;{{ post.contenido|truncatewords:20 }}&lt;/p&gt;
+  {% if post.publicado %}&lt;span&gt;Publicado&lt;/span&gt;{% endif %}
+{% empty %}
+  &lt;p&gt;No hay entradas.&lt;/p&gt;
+{% endfor %}</code></pre>
+<p class="diagram-label">Diagrama · Etiquetas y filtros</p><div class="hook-grid"><div><code>{% extends %} / {% block %}</code><span>Las hijas rellenan los bloques de la madre</span></div><div><code>{% url 'nombre' %}</code><span>Genera la URL de una ruta por su name</span></div><div><code>{% for %} / {% empty %}</code><span>Recorre una colección; empty si está vacía</span></div><div><code>{% if %} / {% elif %}</code><span>Condicionales para mostrar contenido</span></div><div><code>|upper · |truncatewords:20</code><span>Mayúsculas · acorta a 20 palabras</span></div><div><code>|date:"d/m/Y" · |floatformat:2</code><span>Formatea fecha · redondea a 2 decimales</span></div></div></section>
 
-<section class="lesson-block"><h3>Modelos y API de base de datos (ORM)</h3><p>Los modelos definen la estructura de la base de datos como clases Python. Django genera el SQL automáticamente y expone una API de consultas (QuerySet) sin necesidad de escribir SQL directamente.</p>
-<pre><code>from django.db import models
-
-class Post(models.Model):
+<section class="lesson-block"><h3>Modelos y API de base de datos (ORM)</h3><p>Los modelos definen la estructura de la base de datos como clases Python. Django genera el SQL y expone una API de consultas (QuerySet) sin escribir SQL directamente.</p>
+<pre><code>class Post(models.Model):
     titulo    = models.CharField(max_length=200)
     contenido = models.TextField()
     fecha     = models.DateTimeField(auto_now_add=True)
@@ -863,52 +1110,152 @@ class Post(models.Model):
 
     def __str__(self):
         return self.titulo</code></pre>
-<div class="theory-table"><table><thead><tr><th>Tipo de campo</th><th>Descripción</th></tr></thead><tbody>
-<tr><td><code>CharField(max_length=N)</code></td><td>Texto corto con límite de caracteres</td></tr>
-<tr><td><code>TextField()</code></td><td>Texto largo sin límite</td></tr>
-<tr><td><code>DecimalField(max_digits, decimal_places)</code></td><td>Número decimal de precisión fija</td></tr>
-<tr><td><code>DateTimeField(auto_now_add=True)</code></td><td>Fecha y hora; se asigna sola al crear el registro</td></tr>
-<tr><td><code>BooleanField(default=False)</code></td><td>Verdadero / Falso</td></tr>
-<tr><td><code>ForeignKey(Modelo, on_delete=...)</code></td><td>Relación muchos a uno</td></tr>
-</tbody></table></div>
-<pre><code>Post.objects.all()                           # todos los registros
+<p class="diagram-label">Diagrama · Tipos de campo</p><div class="hook-grid"><div><code>CharField(max_length=N)</code><span>Texto corto con límite</span></div><div><code>TextField()</code><span>Texto largo sin límite</span></div><div><code>DecimalField(...)</code><span>Decimal de precisión fija</span></div><div><code>DateTimeField(auto_now_add=True)</code><span>Fecha y hora asignadas al crear</span></div><div><code>BooleanField(default=False)</code><span>Verdadero / Falso</span></div><div><code>ForeignKey(Modelo, on_delete=...)</code><span>Relación muchos a uno</span></div></div>
+<p class="diagram-label">Diagrama · Consultas con el ORM</p><pre><code>Post.objects.all()                           # todos los registros
 Post.objects.filter(publicado=True)          # filtrar
 Post.objects.get(pk=1)                       # uno exacto
 Post.objects.order_by("-fecha")              # ordenar descendente
 Post.objects.filter(titulo__icontains="py")  # búsqueda parcial
 Post.objects.count()                         # contar
 
-# Crear, actualizar y eliminar
 p = Post.objects.create(titulo="Nuevo", contenido="...")
 p.titulo = "Actualizado"; p.save()
 p.delete()</code></pre>
-<p><strong>Lazy evaluation:</strong> los QuerySets son perezosos; la consulta a la base de datos solo se ejecuta cuando se evalúan (al recorrer con <code>for</code>, al usar <code>len()</code> o al mostrarse en la plantilla). Los filtros encadenados producen una sola consulta SQL.</p></section>
-`;
+<div class="notice"><b>Lazy evaluation.</b> Los QuerySets son perezosos: la consulta solo se ejecuta cuando se evalúan (al recorrer con <code>for</code>, al usar <code>len()</code> o al mostrarse en la plantilla). Los filtros encadenados producen una sola consulta SQL.</div></section>
+</div>`;
 
 weeks[10].labHtml = `<div class="week11-lab">
-<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 11 · INFORMES</p><h3>Django MTV: Catálogo de Productos</h3><p>Dos prácticas de laboratorio sobre el patrón MTV de Django. En ambas se construyó una aplicación web con modelo <code>Producto</code>, rutas nombradas, vistas FBV y CBV (ListView), plantillas con herencia y consultas ORM, desplegada con SQLite y el servidor de desarrollo de Django.</p></section>
-
-<section class="lesson-block"><h3>Práctica 1 (individual): TechStore — Catálogo de productos</h3><p>Aplicación Django 5.2 que muestra un catálogo de productos electrónicos almacenados en SQLite y permite filtrarlos por categoría.</p>
-<ul>
-<li><strong>Proyecto:</strong> <code>tienda</code> + app <code>catalogo</code>. Git inicializado antes de escribir código; <code>db.sqlite3</code> excluida, <code>migrations/</code> incluida.</li>
-<li><strong>Modelo <code>Producto</code>:</strong> campos <code>nombre</code>, <code>categoria</code> (choices), <code>precio</code>, <code>stock</code> y <code>fecha_registro</code>. Ordenamiento por <code>nombre</code>. 6 productos registrados en la shell.</li>
-<li><strong>Rutas:</strong> <code>/</code> (FBV <code>home</code>) y <code>/productos/</code> (CBV <code>ProductoListView</code>). URLs nombradas con <code>app_name = 'catalogo'</code>.</li>
-<li><strong>Vistas:</strong> <code>home</code> cuenta productos totales y agotados (<code>filter(stock=0)</code>). <code>ProductoListView</code> filtra por categoría con <code>get_queryset()</code> y agrega categorías al contexto con <code>get_context_data()</code>.</li>
-<li><strong>Plantillas:</strong> <code>base.html</code> con Bootstrap 5.3 (CDN) y herencia de bloques. Filtros <code>title</code> y <code>date:"d/m/Y H:i"</code>. Badge verde para stock y rojo para agotado con <code>{% if %}</code>.</li>
-<li><strong>ORM probado en shell:</strong> <code>all()</code>, <code>filter(categoria=...)</code>, <code>filter(precio__lt=1000)</code>, <code>filter(stock=0)</code>.</li>
-</ul>
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 11 · INFORME INDIVIDUAL</p><h3>TechStore — Catálogo de productos con Django MTV</h3><p>Aplicación Django 5.2 que muestra un catálogo de productos electrónicos guardados en SQLite y permite filtrarlos por categoría. Aplica el patrón MTV y valida el ciclo solicitud-respuesta. Herramientas: Python 3.13, Django 5.2.19, SQLite, Bootstrap 5.3 (CDN), Visual Studio Code, Git y GitHub. Cada paso quedó registrado como commit (7 en total).</p>
+<div class="theory-table"><table><thead><tr><th>Capa</th><th>Archivo</th><th>Responsabilidad en TechStore</th></tr></thead><tbody>
+<tr><td><strong>Model</strong></td><td><code>catalogo/models.py</code></td><td>Define la tabla Producto y se consulta con el ORM</td></tr>
+<tr><td><strong>Template</strong></td><td><code>catalogo/templates/catalogo/*.html</code></td><td>Presenta los datos con herencia, bloques, tags y filtros</td></tr>
+<tr><td><strong>View</strong></td><td><code>catalogo/views.py</code></td><td>Recibe la solicitud, consulta el modelo y envía el contexto</td></tr>
+<tr><td><strong>URLs</strong></td><td><code>tienda/urls.py</code> y <code>catalogo/urls.py</code></td><td>Asocian cada ruta con su vista</td></tr>
+</tbody></table></div>
 <div class="actions"><a class="lesson-repo" href="assets/semana11-django-mtv-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab11-django-catalogo">Consultar el código en GitHub ↗</a></div></section>
 
-<section class="lesson-block"><h3>Práctica 2 (grupal): TechZone — Catálogo de Productos Tecnológicos</h3><p>Aplicación Django 6.1 con arquitectura MTV completa: proyecto <code>config</code>, app <code>catalogo</code>, plantillas globales en <code>templates/</code> y estilos propios con CSS Grid responsive.</p>
-<ul>
-<li><strong>Configuración:</strong> <code>LANGUAGE_CODE = 'es-pe'</code>, <code>TIME_ZONE = 'America/Lima'</code>, <code>django.contrib.humanize</code> habilitado. Plantillas en carpeta global <code>templates/</code>.</li>
-<li><strong>Modelo <code>Producto</code>:</strong> campos <code>nombre</code>, <code>precio</code>, <code>categoria</code>, <code>stock</code> y <code>creado_en</code>. Ordenamiento por <code>-creado_en</code>. 8 productos cargados desde fixture JSON.</li>
-<li><strong>Vistas:</strong> <code>home</code> (FBV) con contadores total/disponibles/agotados. <code>ProductoListView</code> (CBV) con 3 QuerySets encadenados: stock &gt; 0, filtro por categoría (<code>categoria__iexact</code>) y búsqueda por nombre (<code>nombre__icontains</code>).</li>
-<li><strong>Plantillas:</strong> <code>base.html</code>, <code>home.html</code> y <code>catalogo.html</code> con herencia, bloques, bucles, condicionales y filtros <code>upper</code>, <code>title</code>, <code>floatformat:2</code> y <code>naturaltime</code>.</li>
-<li><strong>Lazy evaluation demostrado:</strong> los 3 filtros encadenados en <code>get_queryset()</code> producen una sola consulta SQL que se ejecuta al renderizar la plantilla.</li>
-<li><strong>Pruebas:</strong> <code>GET /</code> (200), <code>GET /catalogo/</code> (200), <code>GET /catalogo/?q=samsung</code> (1 resultado), <code>GET /catalogo/?q=xyz</code> (muestra <code>{% empty %}</code>).</li>
-</ul>
+<section class="lesson-block"><h3>Paso 1: Entorno virtual, Django, proyecto y app</h3><p>Antes de escribir código se creó la carpeta, se inicializó Git con la rama main y se conectó al repositorio remoto; el <code>.gitignore</code> excluye venv, <code>__pycache__</code>, <code>db.sqlite3</code> y <code>.env</code>. Luego se creó un entorno virtual, se instaló Django 5.2 y se generaron el proyecto <code>tienda</code> y la app <code>catalogo</code>, registrada en <code>INSTALLED_APPS</code>.</p>
+<pre><code>python -m venv venv
+venv\Scripts\activate
+pip install "django&gt;=5.2,&lt;6"
+django-admin startproject tienda .
+python manage.py startapp catalogo</code></pre>
+<p><code>python manage.py check</code> no reportó incidencias y <code>runserver</code> levantó el servidor de desarrollo.</p>
+${figW('semana11-a-fig03', 3, 'Verificación del proyecto y servidor de desarrollo con Django 5.2.19.')}
+${figW('semana11-a-fig04', 4, 'Página de bienvenida de Django en http://127.0.0.1:8000.')}
+${figW('semana11-a-fig05', 5, 'Estructura de carpetas: proyecto tienda, app catalogo y entorno virtual.', 'narrow')}</section>
+
+<section class="lesson-block"><h3>Paso 2: Configuración de rutas</h3><p>La app tiene su propio <code>urls.py</code> y el proyecto lo incorpora con <code>include()</code>, de modo que la app queda desacoplada. Cada ruta tiene <code>name</code> y la app define <code>app_name = 'catalogo'</code>, lo que permite generar las URLs con <code>{% url 'catalogo:home' %}</code>.</p>
+<pre><code># tienda/urls.py
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('catalogo.urls')),
+]
+
+# catalogo/urls.py
+app_name = 'catalogo'
+urlpatterns = [
+    path('', views.home, name='home'),
+    path('productos/', views.ProductoListView.as_view(), name='lista'),
+]</code></pre>
+<p>Para validar el enrutamiento, primero cada ruta devolvió un <code>HttpResponse</code> simple.</p>
+<div class="evidence-gallery">${figW('semana11-a-fig06', 6, 'Ruta raíz (/) resuelta por la vista home.')}${figW('semana11-a-fig07', 7, 'Ruta /productos/ resuelta correctamente.')}</div></section>
+
+<section class="lesson-block"><h3>Paso 3: Vistas FBV y CBV</h3><p>Se implementaron dos vistas que siguen el ciclo solicitud-respuesta: reciben el request, consultan el modelo y devuelven la plantilla con <code>render()</code>.</p>
+<div class="theory-table"><table><thead><tr><th>Vista</th><th>Tipo</th><th>Ruta</th><th>Qué hace</th></tr></thead><tbody>
+<tr><td><code>home</code></td><td>FBV</td><td><code>/</code></td><td>Cuenta los productos registrados y los agotados</td></tr>
+<tr><td><code>ProductoListView</code></td><td>CBV (ListView)</td><td><code>/productos/</code></td><td>Lista los productos y filtra por categoría</td></tr>
+</tbody></table></div>
+<pre><code>def home(request):
+    contexto = {
+        'total': Producto.objects.count(),
+        'agotados': Producto.objects.filter(stock=0).count(),
+    }
+    return render(request, 'catalogo/home.html', contexto)
+
+class ProductoListView(ListView):
+    model = Producto
+    template_name = 'catalogo/catalogo.html'
+    context_object_name = 'productos'
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        categoria = self.request.GET.get('categoria')
+        if categoria:
+            qs = qs.filter(categoria=categoria)
+        return qs</code></pre>
+${figW('semana11-a-fig08', 8, 'Página de inicio generada por la FBV home, con el total de productos y los agotados.')}</section>
+
+<section class="lesson-block"><h3>Paso 4: Plantillas con herencia, bloques, tags y filtros</h3><p><code>base.html</code> es la plantilla padre: define la barra de navegación con Bootstrap, el contenido y el pie de página, y los bloques que completan las hijas (<code>home.html</code> y <code>catalogo.html</code>). Todas las URLs se generan con <code>{% url %}</code>.</p>
+<ul><li>El filtro <code>title</code> convierte «laptop hp pavilion» en «Laptop Hp Pavilion».</li><li>El filtro <code>date</code> muestra la fecha con formato 11/11/2026 19:00.</li><li><code>{% if %}</code> muestra una etiqueta verde con el stock o una roja de «Agotado».</li><li><code>{% empty %}</code> avisa cuando no hay productos en la categoría.</li></ul>
+${figW('semana11-a-fig09', 9, 'Catálogo renderizado por la ListView con herencia de base.html, tags y filtros.')}
+${figW('semana11-a-fig10', 10, 'Filtro por categoría (?categoria=laptops) aplicado con filter() en get_queryset().')}</section>
+
+<section class="lesson-block"><h3>Paso 5: Modelo Producto, migraciones y consultas ORM</h3><p>El modelo <code>Producto</code> define <code>nombre</code>, <code>categoria</code> (choices), <code>precio</code>, <code>stock</code> y <code>fecha_registro</code>, con <code>__str__</code> y orden por nombre. Tras <code>manage.py check</code>, <code>makemigrations</code> generó <code>0001_initial.py</code> y <code>migrate</code> creó las tablas en SQLite.</p>
+${figW('semana11-a-fig11', 11, 'Verificación, generación y aplicación de migraciones.')}
+<p>Desde <code>manage.py shell</code> se registraron 6 productos y se probaron consultas con el ORM (QuerySets perezosos).</p>
+<div class="theory-table"><table><thead><tr><th>Consulta</th><th>Resultado</th></tr></thead><tbody>
+<tr><td><code>Producto.objects.all()</code></td><td>Los 6 productos, ordenados por nombre</td></tr>
+<tr><td><code>Producto.objects.filter(categoria="laptops")</code></td><td>2 laptops</td></tr>
+<tr><td><code>Producto.objects.filter(precio__lt=1000)</code></td><td>2 productos de menos de S/ 1000</td></tr>
+<tr><td><code>Producto.objects.filter(stock=0)</code></td><td>2 productos agotados</td></tr>
+</tbody></table></div>
+${figW('semana11-a-fig12', 12, 'Registro de productos y consultas all() y filter() en la shell de Django.')}
+<div class="notice"><b>Conclusión.</b> El patrón MTV separa datos, presentación y lógica; las rutas con <code>include()</code>, <code>app_name</code> y <code>name</code> desacoplan la app; la CBV <code>ListView</code> reduce código en listados y la herencia de plantillas evita repetir estructura. La estructura queda lista para formularios, admin y sesiones de la Semana 12.</div></section>
+
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 11 · INFORME GRUPAL</p><h3>TechZone — Catálogo de productos tecnológicos</h3><p>Aplicación Django 6.1 con arquitectura MTV completa: proyecto <code>config</code>, app <code>catalogo</code>, plantillas globales en <code>templates/</code> y estilos propios con CSS Grid responsive. La guía propone equipos de dos con cuatro roles (Arquitecto Django, Desarrollador de Vistas, Ingeniero de Plantillas, QA &amp; ORM Validator); como la práctica se desarrolló de forma individual, asumí los cuatro roles. Herramientas: Python 3.13.17, Django 6.1.3, SQLite, VS Code, Git y GitHub.</p>
 <div class="actions"><a class="lesson-repo" href="assets/semana11-catalogo-mtv-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab11-catalogo-mtv">Consultar el código en GitHub ↗</a></div></section>
+
+<section class="lesson-block"><h3>Paso 1: Proyecto, configuración y flujo MTV</h3><p>Se creó el entorno virtual, se inicializó Git y se generaron el proyecto <code>config</code> (con el punto final, para que <code>manage.py</code> quede en la raíz) y la app <code>catalogo</code>. En <code>settings.py</code> se registraron la app y <code>django.contrib.humanize</code>, se indicó <code>templates/</code> como directorio global y se configuró <code>es-pe</code> y <code>America/Lima</code>.</p>
+<pre><code>django-admin startproject config .
+python manage.py startapp catalogo
+mkdir templates
+
+LANGUAGE_CODE = 'es-pe'
+TIME_ZONE = 'America/Lima'
+'DIRS': [BASE_DIR / 'templates'],</code></pre>
+<p class="diagram-label">Diagrama · Recorrido de una petición en TechZone</p><div class="hook-flow"><span>Request</span><i>→</i><span>config/urls.py</span><i>→</i><span>catalogo/urls.py</span><i>→</i><span>View</span><i>→</i><span>Model · SQLite</span><i>→</i><span>Template</span><i>→</i><span>Response</span></div>
+${figW('semana11-b-fig01', 1, 'Estructura de carpetas del proyecto (config/, catalogo/, templates/, docs/).', 'narrow')}</section>
+
+<section class="lesson-block"><h3>Paso 2: Modelo Producto, ORM y datos de prueba</h3><p>El modelo <code>Producto</code> tiene cinco campos (nombre, precio, categoría, stock y fecha de creación), orden por defecto <code>-creado_en</code> y un <code>__str__</code> legible; además se registró en el admin. Como <code>db.sqlite3</code> no se versiona, los datos se cargaron desde una fixture JSON con ocho productos (dos con stock 0 para probar «Agotado»).</p>
+<pre><code>python manage.py makemigrations     # Create model Producto
+python manage.py migrate
+python manage.py loaddata productos # Installed 8 object(s)
+
+qs = Producto.objects.filter(stock=0)   # no consulta la BD
+print(qs.query)                          # muestra el SQL
+len(qs)                                  # aquí se ejecuta -> 2</code></pre>
+${figW('semana11-b-fig02', 2, 'Pruebas del ORM en el shell: count(), filter(), order_by() y la consulta SQL generada (lazy evaluation).')}</section>
+
+<section class="lesson-block"><h3>Paso 3: Vistas (FBV y CBV) y QuerySets</h3><p><code>home</code> (FBV) arma el contexto con total, disponibles y agotados. <code>ProductoListView</code> (CBV) encadena tres QuerySets en <code>get_queryset()</code> y agrega en <code>get_context_data()</code> las categorías y los agotados.</p>
+<div class="theory-table"><table><thead><tr><th>QuerySet</th><th>Resultado</th></tr></thead><tbody>
+<tr><td><code>filter(stock__gt=0).order_by("precio")</code></td><td>Productos con stock, de menor a mayor precio (6 de 8)</td></tr>
+<tr><td><code>filter(categoria__iexact=categoria)</code></td><td>Filtra por <code>?categoria=</code></td></tr>
+<tr><td><code>filter(nombre__icontains=q)</code></td><td>Búsqueda por nombre con <code>?q=</code></td></tr>
+<tr><td><code>count()</code> y <code>filter(stock=0).count()</code></td><td>Contadores de la bienvenida (8 y 2)</td></tr>
+</tbody></table></div>
+<div class="notice"><b>Lazy evaluation.</b> Los tres <code>filter()</code> encadenados producen una sola consulta SQL, que se ejecuta cuando la plantilla recorre <code>productos</code>. El <code>order_by("precio")</code> reemplaza el orden por defecto del modelo.</div></section>
+
+<section class="lesson-block"><h3>Paso 4: Plantillas con herencia, tags y filtros</h3><p><code>base.html</code> define header con navegación, bloque <code>content</code> y footer; <code>home.html</code> y <code>catalogo.html</code> heredan con <code>{% extends "base.html" %}</code>. El catálogo usa <code>{% for %}</code>/<code>{% empty %}</code>, <code>{% if %}/{% elif %}/{% else %}</code> para la etiqueta de stock (Agotado, ¡Últimas unidades! ≤ 5, Stock: N) y los filtros <code>title</code>, <code>upper</code>, <code>floatformat:2</code> y <code>naturaltime</code>.</p></section>
+
+<section class="lesson-block"><h3>Paso 5: Validación y resultados</h3><p>Se verificó con <code>manage.py check</code> (sin problemas) y <code>runserver</code>, y se probaron las rutas:</p>
+<div class="theory-table"><table><thead><tr><th>Prueba</th><th>Resultado</th></tr></thead><tbody>
+<tr><td><code>GET /</code></td><td>200 — bienvenida con contadores 8 / 6 / 2</td></tr>
+<tr><td><code>GET /catalogo/</code></td><td>200 — 6 productos ordenados por precio y sección de agotados</td></tr>
+<tr><td><code>GET /catalogo/?q=samsung</code></td><td>200 — 1 resultado (Samsung Galaxy A55)</td></tr>
+<tr><td><code>GET /catalogo/?q=xyz</code></td><td>200 — «No hay productos disponibles» ({% empty %})</td></tr>
+</tbody></table></div>
+${figW('semana11-b-fig05', 5, 'Página de inicio (FBV home) con los contadores del catálogo.')}
+${figW('semana11-b-fig06', 6, 'Catálogo (/catalogo/, CBV ListView): productos con stock ordenados por precio, filtros por categoría y buscador.')}
+${figW('semana11-b-fig07', 7, 'Búsqueda por nombre (/catalogo/?q=samsung) y sección de productos agotados.')}</section>
+
+<section class="lesson-block"><h3>Dificultades y soluciones</h3><div class="theory-table"><table><thead><tr><th>Problema</th><th>Causa</th><th>Solución</th></tr></thead><tbody>
+<tr><td><code>TemplateDoesNotExist: base.html</code></td><td>Archivo guardado en <code>template</code> (sin «s»)</td><td>Se movió a <code>templates/</code> y se eliminó la carpeta sobrante</td></tr>
+<tr><td>Error al importar <code>catalogo.urls</code></td><td>Indentación incorrecta en views.py al pegar el buscador</td><td>Se reescribió views.py con la indentación correcta</td></tr>
+<tr><td><code>TemplateSyntaxError: Unclosed tag 'if'</code></td><td>Final de catalogo.html truncado al pegar</td><td>Se reemplazó el archivo y cada etiqueta quedó en su línea</td></tr>
+<tr><td>La búsqueda no devolvía resultados</td><td>Error de tipeo («samsumg»)</td><td>Se corrigió; sirvió para comprobar <code>{% empty %}</code></td></tr>
+</tbody></table></div>
+<div class="notice"><b>Conclusión.</b> ListView, con <code>get_queryset()</code> y <code>get_context_data()</code>, permite filtros y datos adicionales sin perder reutilización. Versionar los datos de prueba como fixture y excluir <code>db.sqlite3</code>, <code>venv</code> y <code>.env</code> permite que cualquiera reproduzca el proyecto de forma segura.</div></section>
 
 <section class="lesson-block"><h3>Comparación de las dos prácticas</h3><div class="theory-table"><table><thead><tr><th>Aspecto</th><th>TechStore (individual)</th><th>TechZone (grupal)</th></tr></thead><tbody>
 <tr><td>Django</td><td>5.2.19</td><td>6.1.3</td></tr>
@@ -926,28 +1273,18 @@ weeks[10].reflectionConfirmed = true;
 
 
 // Semana 12: Formularios, Admin, Middleware y Sesiones.
-weeks[11].theory = `
-<section class="lesson-block"><h3>Gestión de Formularios en Django</h3><p>Django proporciona dos clases base para formularios. <strong>Form</strong> se usa para formularios independientes no ligados a un modelo. <strong>ModelForm</strong> genera el formulario automáticamente desde un modelo, reduciendo el código al mínimo.</p>
-<div class="theory-table"><table><thead><tr><th>Clase</th><th>Uso</th><th>Ventaja</th></tr></thead><tbody>
-<tr><td><code>Form</code></td><td>Formulario libre, no ligado a modelo</td><td>Control total sobre los campos</td></tr>
-<tr><td><code>ModelForm</code></td><td>Formulario basado en un modelo ORM</td><td>Genera campos y guarda con <code>.save()</code></td></tr>
-</tbody></table></div>
-<pre><code># forms.py
-from django import forms
-from .models import Producto
-
-class BusquedaForm(forms.Form):
-    termino = forms.CharField(max_length=100, label="Buscar")
-
-class ProductoForm(forms.ModelForm):
+weeks[11].theory = `<div class="hooks-theory">
+<section class="lesson-block"><h3>Formularios en Django</h3><p>Django ofrece dos clases base: <strong>Form</strong>, para formularios independientes no ligados a un modelo, y <strong>ModelForm</strong>, que genera el formulario desde un modelo y guarda con <code>.save()</code>.</p>
+<p class="diagram-label">Diagrama · Form frente a ModelForm</p><div class="hook-cards two">
+<div><b>Form</b><span>Formulario libre; control total sobre los campos.</span><pre><code>class BusquedaForm(forms.Form):
+    termino = forms.CharField(
+        max_length=100, label="Buscar")</code></pre></div>
+<div><b>ModelForm</b><span>Basado en un modelo ORM; genera campos y guarda.</span><pre><code>class ProductoForm(forms.ModelForm):
     class Meta:
         model = Producto
-        fields = ["nombre", "precio", "stock"]
-        widgets = {
-            "nombre": forms.TextInput(attrs={"class": "form-control"}),
-        }
-
-# views.py — uso típico
+        fields = ["nombre", "precio", "stock"]</code></pre></div></div>
+<p class="diagram-label">Diagrama · Ciclo de un formulario POST</p><div class="hook-flow"><span>GET: formulario vacío</span><i>→</i><span>POST con datos</span><i>→</i><span>is_valid()</span><i>→</i><span>save() + redirect</span></div>
+<pre><code># views.py
 def crear(request):
     form = ProductoForm(request.POST or None)
     if form.is_valid():
@@ -955,23 +1292,17 @@ def crear(request):
         return redirect("lista")
     return render(request, "crear.html", {"form": form})
 
-# template crear.html
-# &lt;form method="post"&gt;
-#   {% csrf_token %}
-#   {{ form.as_p }}
-#   &lt;button type="submit"&gt;Guardar&lt;/button&gt;
-# &lt;/form&gt;</code></pre>
-<p><code>{% csrf_token %}</code> es obligatorio en todo formulario POST: genera un campo oculto con un token que Django verifica para prevenir ataques CSRF.</p></section>
+# crear.html
+&lt;form method="post"&gt;
+  {% csrf_token %}
+  {{ form.as_p }}
+  &lt;button type="submit"&gt;Guardar&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<div class="notice"><b>CSRF.</b> <code>{% csrf_token %}</code> es obligatorio en todo formulario POST: genera un campo oculto con un token que Django verifica para prevenir ataques CSRF.</div></section>
 
-<section class="lesson-block"><h3>Validación y Sanitización</h3><p>Django valida los datos al llamar a <code>form.is_valid()</code>. Los campos limpios quedan disponibles en <code>form.cleaned_data</code>. Se pueden añadir reglas adicionales con validadores o métodos <code>clean_&lt;campo&gt;</code>.</p>
-<div class="theory-table"><table><thead><tr><th>Mecanismo</th><th>Cuándo usarlo</th></tr></thead><tbody>
-<tr><td><code>validators=[...]</code> en el campo</td><td>Regla reusable que solo mira un campo</td></tr>
-<tr><td><code>clean_&lt;campo&gt;(self)</code></td><td>Validación avanzada de un campo específico</td></tr>
-<tr><td><code>clean(self)</code></td><td>Validación cruzada entre varios campos</td></tr>
-</tbody></table></div>
-<pre><code>from django.core.exceptions import ValidationError
-
-def solo_positivo(value):
+<section class="lesson-block"><h3>Validación y sanitización</h3><p>Django valida al llamar a <code>form.is_valid()</code>; los datos limpios quedan en <code>form.cleaned_data</code>. Se añaden reglas con validadores o métodos <code>clean_&lt;campo&gt;</code>.</p>
+<p class="diagram-label">Diagrama · Niveles de validación</p><div class="hook-flow"><span><b>validators=[…]</b><br>un campo, reutilizable</span><i>→</i><span><b>clean_&lt;campo&gt;()</b><br>un campo, avanzada</span><i>→</i><span><b>clean()</b><br>cruzada entre campos</span></div>
+<pre><code>def solo_positivo(value):
     if value &lt;= 0:
         raise ValidationError("El valor debe ser mayor que cero.")
 
@@ -986,21 +1317,15 @@ class ProductoForm(forms.ModelForm):
 
     def clean(self):
         datos = super().clean()
-        precio = datos.get("precio")
-        stock  = datos.get("stock")
+        precio, stock = datos.get("precio"), datos.get("stock")
         if precio and stock and precio &gt; 1000 and stock &lt; 5:
             raise ValidationError("Precio alto con stock insuficiente.")
-        return datos
+        return datos</code></pre>
+<div class="notice"><b>Sanitizar.</b> Validar rechaza lo incorrecto; sanitizar limpia lo recibido (quitar etiquetas HTML, recortar espacios) antes de guardarlo.</div></section>
 
-    class Meta:
-        model  = Producto
-        fields = ["nombre", "precio", "stock"]</code></pre></section>
-
-<section class="lesson-block"><h3>Django Admin</h3><p>El panel de administración de Django permite gestionar los modelos desde una interfaz web sin escribir ninguna vista. Se activa con <code>@admin.register</code> o <code>admin.site.register()</code>. La clase <code>ModelAdmin</code> controla cómo aparece el modelo en el listado y el formulario de edición.</p>
-<pre><code>from django.contrib import admin
-from .models import Producto
-
-@admin.register(Producto)
+<section class="lesson-block"><h3>Django Admin</h3><p>El panel de administración gestiona los modelos desde una interfaz web sin escribir vistas. Se activa con <code>@admin.register</code> y la clase <code>ModelAdmin</code> controla el listado y la edición.</p>
+<p class="diagram-label">Diagrama · Personalización de ModelAdmin</p><div class="hook-grid"><div><code>list_display</code><span>Columnas visibles en el listado</span></div><div><code>list_filter</code><span>Panel lateral de filtros rápidos</span></div><div><code>search_fields</code><span>Barra de búsqueda por los campos indicados</span></div><div><code>ordering</code><span>Orden predeterminado de las filas</span></div><div><code>@admin.display</code><span>Campo calculado (método del ModelAdmin)</span></div></div>
+<pre><code>@admin.register(Producto)
 class ProductoAdmin(admin.ModelAdmin):
     list_display  = ("nombre", "categoria", "precio", "stock", "estado_stock")
     list_filter   = ("categoria",)
@@ -1009,21 +1334,11 @@ class ProductoAdmin(admin.ModelAdmin):
 
     @admin.display(description="Estado", boolean=True)
     def estado_stock(self, obj):
-        return obj.stock &gt; 0</code></pre>
-<div class="theory-table"><table><thead><tr><th>Atributo</th><th>Función</th></tr></thead><tbody>
-<tr><td><code>list_display</code></td><td>Columnas visibles en el listado</td></tr>
-<tr><td><code>list_filter</code></td><td>Panel lateral de filtros rápidos</td></tr>
-<tr><td><code>search_fields</code></td><td>Barra de búsqueda por los campos indicados</td></tr>
-<tr><td><code>ordering</code></td><td>Orden predeterminado de las filas</td></tr>
-<tr><td><code>@admin.display</code></td><td>Declara un campo calculado (método del ModelAdmin)</td></tr>
-</tbody></table></div></section>
+        return obj.stock &gt; 0</code></pre></section>
 
-<section class="lesson-block"><h3>Middleware</h3><p>El middleware es una capa de procesamiento que envuelve cada petición y respuesta. Se aplica en el orden de <code>MIDDLEWARE</code> en <code>settings.py</code> (entrada en orden, salida en orden inverso). Es útil para logging, autenticación, compresión o auditoría.</p>
-<pre><code># middleware.py
-import logging
-logger = logging.getLogger(__name__)
-
-class AuditoriaMiddleware:
+<section class="lesson-block"><h3>Middleware</h3><p>El middleware es una capa que envuelve cada petición y respuesta. Se aplica en el orden de <code>MIDDLEWARE</code> en settings.py: entrada en orden, salida en orden inverso. Sirve para logging, autenticación, compresión o auditoría.</p>
+<p class="diagram-label">Diagrama · Capas del middleware</p><div class="hook-flow"><span>Request</span><i>→</i><span>Middleware 1</span><i>→</i><span>Middleware 2</span><i>→</i><span>Vista</span><i>→</i><span>Middleware 2</span><i>→</i><span>Middleware 1</span><i>→</i><span>Response</span></div>
+<pre><code>class AuditoriaMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
 
@@ -1039,21 +1354,11 @@ MIDDLEWARE = [
     # ... middlewares de Django ...
     "miapp.middleware.AuditoriaMiddleware",
 ]</code></pre>
-<p>La función <code>get_response</code> puede ser la vista final o el siguiente middleware en la pila; el patrón es siempre el mismo: procesar antes, llamar a <code>get_response</code>, procesar la respuesta.</p></section>
+<div class="notice"><b>Patrón.</b> Procesar antes, llamar a <code>get_response</code> (la vista o el siguiente middleware) y procesar la respuesta.</div></section>
 
-<section class="lesson-block"><h3>Sesiones, Autenticación y Autorización</h3><p>Django ofrece un sistema completo de identidad: sesiones del lado del servidor, autenticación de usuarios y autorización por permisos o grupos.</p>
-<div class="theory-table"><table><thead><tr><th>Concepto</th><th>API principal</th></tr></thead><tbody>
-<tr><td>Sesión</td><td><code>request.session["clave"] = valor</code> / <code>.get("clave")</code> / <code>.flush()</code></td></tr>
-<tr><td>Autenticación</td><td><code>authenticate(request, username=…, password=…)</code> → User o None</td></tr>
-<tr><td>Inicio de sesión</td><td><code>login(request, user)</code></td></tr>
-<tr><td>Cierre de sesión</td><td><code>logout(request)</code></td></tr>
-<tr><td>Proteger vistas</td><td><code>@login_required</code> (redirige a login si no autenticado)</td></tr>
-<tr><td>Permisos</td><td><code>@permission_required("app.permiso")</code></td></tr>
-</tbody></table></div>
-<pre><code>from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import login_required, permission_required
-
-def vista_login(request):
+<section class="lesson-block"><h3>Sesiones, autenticación y autorización</h3><p>Django ofrece sesiones del lado del servidor, autenticación de usuarios y autorización por permisos o grupos.</p>
+<p class="diagram-label">Diagrama · API de identidad</p><div class="hook-grid"><div><code>request.session[...]</code><span>Sesión: guardar, leer con .get() y cerrar con .flush()</span></div><div><code>authenticate()</code><span>Verifica credenciales → User o None</span></div><div><code>login() / logout()</code><span>Inicia y cierra la sesión</span></div><div><code>@login_required</code><span>Redirige a login si no hay sesión</span></div><div><code>@permission_required</code><span>Exige un permiso: "app.permiso"</span></div></div>
+<pre><code>def vista_login(request):
     if request.method == "POST":
         user = authenticate(request,
                             username=request.POST["username"],
@@ -1063,10 +1368,6 @@ def vista_login(request):
             return redirect("dashboard")
     return render(request, "login.html")
 
-def vista_logout(request):
-    logout(request)
-    return redirect("login")
-
 @login_required
 def dashboard(request):
     visitas = request.session.get("visitas", 0) + 1
@@ -1075,39 +1376,104 @@ def dashboard(request):
 
 @permission_required("catalogo.add_producto", raise_exception=True)
 def crear_producto(request):
-    ...</code></pre></section>
-`;
+    ...</code></pre>
+<div class="notice"><b>Autenticación y autorización.</b> Autenticar responde «¿quién eres?»; autorizar responde «¿qué puedes hacer?». Sin permiso, Django responde 403.</div></section>
+</div>`;
 
 weeks[11].labHtml = `<div class="week12-lab">
-<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 12 · INFORMES</p><h3>Formularios, Admin, Middleware y Autenticación en Django</h3><p>Tres prácticas de laboratorio sobre los mecanismos de seguridad y gestión de datos de Django: una individual de cinco fases y dos casos grupales con diferentes dominios de negocio.</p></section>
-
-<section class="lesson-block"><h3>Práctica 1 (individual): Sistema de Seguridad Django — 5 fases</h3><p>Proyecto Django que cubre de forma incremental los cinco grandes temas de la semana: formularios, validación, panel admin, middleware y autenticación con autorización.</p>
-<ul>
-<li><strong>Fase 1 — Formularios:</strong> <code>Form</code> libre para búsqueda y <code>ModelForm</code> para creación y edición de productos. Formularios renderizados con <code>{{ form.as_p }}</code> y protegidos con <code>{% csrf_token %}</code>.</li>
-<li><strong>Fase 2 — Validación y sanitización:</strong> validador personalizado <code>solo_positivo</code> en <code>precio</code>; método <code>clean_nombre()</code> que verifica unicidad y hace <code>.strip()</code>; método <code>clean()</code> para validación cruzada precio-stock.</li>
-<li><strong>Fase 3 — Django Admin:</strong> <code>ProductoAdmin</code> con <code>list_display</code>, <code>search_fields</code>, <code>list_filter</code> y campo calculado <code>estado_stock</code> decorado con <code>@admin.display(boolean=True)</code>.</li>
-<li><strong>Fase 4 — Middleware, sesiones y autenticación:</strong> <code>AuditoriaMiddleware</code> que registra método, ruta y código de respuesta; contador de visitas en <code>request.session</code>; vistas de login/logout con <code>authenticate()</code> y <code>login()</code>/<code>logout()</code>.</li>
-<li><strong>Fase 5 — Integración y auditoría:</strong> decoradores <code>@login_required</code> y <code>@permission_required</code> en vistas críticas; superusuario con permisos específicos para el grupo <em>Gestores</em>; pruebas de acceso con y sin sesión activa.</li>
-</ul>
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 12 · INFORME INDIVIDUAL</p><h3>Sistema de seguridad Django — 5 fases</h3><p>Proyecto Django (Python 3.13, Django 5.2.19, SQLite, Bootstrap 5.3.3) que cubre de forma incremental los temas de la semana: formularios, validación y sanitización, panel Admin, middleware, sesiones y autenticación con autorización. Cada fase quedó registrada en commits del repositorio.</p>
 <div class="actions"><a class="lesson-repo" href="assets/semana12-django-seguridad-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab12-django-seguridad">Consultar el código en GitHub ↗</a></div></section>
 
-<section class="lesson-block"><h3>Práctica 2a (grupal — Caso 1): Sistema de Préstamos de Equipos de Laboratorio</h3><p>Aplicación Django para gestionar el préstamo de equipos de laboratorio entre estudiantes y coordinadores. Implementa formularios con validaciones de negocio, panel admin personalizado y control de acceso por rol.</p>
-<ul>
-<li><strong>Modelos:</strong> <code>Equipo</code> (nombre, código, estado) y <code>Prestamo</code> (equipo, estudiante, fecha_prestamo, fecha_devolucion, activo). Relación ForeignKey con <code>on_delete=PROTECT</code>.</li>
-<li><strong>Formularios:</strong> <code>PrestamoForm</code> con validación que impide prestar un equipo ya prestado (<code>clean_equipo()</code>). <code>csrf_token</code> en todas las vistas POST.</li>
-<li><strong>Admin:</strong> <code>PrestamoAdmin</code> con <code>list_display</code> incluyendo estado del equipo calculado, filtros por activo y fechas, y búsqueda por nombre de equipo.</li>
-<li><strong>Autenticación:</strong> vistas de préstamo protegidas con <code>@login_required</code>; rol <em>coordinador</em> con permiso <code>change_prestamo</code> para aprobar devoluciones.</li>
-</ul>
+<section class="lesson-block"><h3>Fase 1: Modelo, formularios y plantilla con CSRF</h3><p>Modelo <code>Producto</code>, <code>ProductoForm</code> (ModelForm) y <code>ContactoForm</code> (formulario clásico). La vista solo ejecuta <code>form.save()</code> después de <code>is_valid()</code> y la plantilla incluye <code>{% csrf_token %}</code>.</p>
+${figW('semana12-a-fig01', 1, 'Formulario Nuevo producto con diseño Bootstrap.')}</section>
+
+<section class="lesson-block"><h3>Fase 2: Validación y sanitización en tres niveles</h3><p>Validadores con expresión regular en el campo, <code>clean_&lt;campo&gt;()</code> y <code>clean()</code> para reglas cruzadas; <code>sanitize_input()</code> elimina etiquetas HTML y colapsa espacios.</p>
+<div class="theory-table"><table><thead><tr><th>Prueba</th><th>Resultado</th></tr></thead><tbody>
+<tr><td>Nombre <code>mous$e</code></td><td>Rechazado por la expresión regular</td></tr>
+<tr><td>Precio 0</td><td>Rechazado por el validador de precio</td></tr>
+<tr><td>Precio 1500 con stock 200</td><td>Error general (<code>__all__</code>) de <code>clean()</code></td></tr>
+<tr><td>Nombre <code>admin</code></td><td>Rechazado con <code>add_error</code> (nombre reservado)</td></tr>
+</tbody></table></div>
+${figW('semana12-a-fig02', 2, 'Errores de validación por campo (regex y precio).')}</section>
+
+<section class="lesson-block"><h3>Fase 3: Django Admin personalizado</h3><p><code>ProductoAdmin</code> con <code>list_display</code>, <code>list_filter</code> por fecha, <code>search_fields</code> por nombre, campo de solo lectura <code>creado</code> y el campo calculado <code>valor_inventario</code> (precio × stock) con <code>@admin.display</code>. Incluye la acción masiva «Reponer stock (+10)» con <code>F('stock') + 10</code>.</p>
+${figW('semana12-a-fig03', 3, 'Acceso al panel de administración con admin_lab12.')}
+${figW('semana12-a-fig04', 4, 'Lista de productos con columna Valor inventario, buscador y filtro.')}
+${figW('semana12-a-fig05', 5, 'Acción masiva aplicada: stock de 10 a 20 y valor de 350 a 700.')}</section>
+
+<section class="lesson-block"><h3>Fase 4: Middleware, sesiones, login y permisos</h3><p><code>AuditoriaMiddleware</code> (con <code>__init__</code> y <code>__call__</code>) registra método, ruta, usuario y estado, y añade la cabecera <code>X-Auditoria</code>; se ubicó al final de <code>MIDDLEWARE</code>, después de <code>AuthenticationMiddleware</code>. Las sesiones se guardan en base de datos con vigencia de 1800 s y <code>SESSION_COOKIE_HTTPONLY = True</code>; las cookies <code>Secure</code> se activan cuando <code>DEBUG</code> es falso. Login y logout usan <code>django.contrib.auth.urls</code>, el registro usa <code>UserCreationForm</code>, la creación de productos exige <code>@login_required</code> y el listado usa <code>PermissionRequiredMixin</code> (<code>tienda.view_producto</code>), que responde 403 sin permiso.</p>
+${figW('semana12-a-fig06', 6, 'Pantalla de inicio de sesión.')}
+${figW('semana12-a-fig07', 7, 'Lista de productos con usuario autenticado, buscador y contador.')}
+${figW('semana12-a-fig08', 8, 'Validadores de contraseña en el registro de usuarios.')}
+${figW('semana12-a-fig09', 9, 'Cookies: sessionid (HttpOnly, SameSite Lax) y csrftoken (SameSite Lax).')}</section>
+
+<section class="lesson-block"><h3>Fase 5: Revisión de seguridad y despliegue</h3><p><code>manage.py check --deploy</code> reportó 7 advertencias (W016, W018, W020…). Quedan pendientes para producción: <code>DEBUG = False</code>, <code>ALLOWED_HOSTS</code>, HSTS/HTTPS, cookies <code>Secure</code> y rotar <code>SECRET_KEY</code> con una variable de entorno.</p>
+${figW('semana12-a-fig12', 12, 'Resultado de check --deploy.')}
+<p><b>Problemas resueltos.</b> Un 403 por CSRF al iniciar sesión con varias pestañas (el token rota al autenticarse; se resolvió recargando el formulario), un <code>AttributeError</code> en <code>ProductoListView</code> (la vista no estaba guardada) y una página en blanco en el login (<code>base.html</code> vacío).</p>
+${figW('semana12-a-fig11', 11, 'Error CSRF (403) al iniciar sesión con varias pestañas: el token rota al autenticarse.')}
+<div class="notice"><b>Conclusión.</b> La validación en tres niveles, el Admin personalizado, el middleware de auditoría y la autorización por permisos forman capas complementarias; <code>check --deploy</code> deja claro qué falta antes de producción.</div></section>
+
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 12 · INFORME GRUPAL · CASO 1</p><h3>Préstamos de equipos de laboratorio</h3><p>Sistema donde el docente solicita equipos, el asistente registra las devoluciones y el administrador cuida el inventario. El trabajo se repartió en dos ramas, <code>dev/integrante-1</code> (modelos, formularios, admin y plantillas) y <code>dev/integrante-2</code> (seguridad, sesiones, middleware, vistas y datos de prueba), cada una unida a <code>main</code> mediante Pull Request. Como la práctica se hizo de forma individual, asumí ambos roles.</p>
 <div class="actions"><a class="lesson-repo" href="assets/semana12-practica-grupal-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab12-caso1-prestamos-laboratorio">Consultar el código en GitHub ↗</a></div></section>
 
-<section class="lesson-block"><h3>Práctica 2b (grupal — Caso 2): Sistema de Consultas Médicas</h3><p>Aplicación Django para registrar y gestionar consultas médicas entre médicos y pacientes. Incluye formularios de registro de citas, validaciones clínicas y autorización por perfil de usuario.</p>
-<ul>
-<li><strong>Modelos:</strong> <code>Medico</code> (nombre, especialidad, disponible), <code>Paciente</code> (nombre, DNI, fecha_nacimiento) y <code>Consulta</code> (medico, paciente, fecha, diagnostico, activa). Relaciones ForeignKey entre los tres.</li>
-<li><strong>Formularios:</strong> <code>ConsultaForm</code> con <code>ModelForm</code>; validación <code>clean()</code> que verifica que el médico esté disponible y que no exista otra consulta activa en la misma fecha y hora.</li>
-<li><strong>Admin:</strong> <code>ConsultaAdmin</code> con columnas calculadas (nombre del médico, especialidad) y búsqueda por DNI del paciente. <code>MedicoAdmin</code> con <code>list_display</code> y toggle de disponibilidad.</li>
-<li><strong>Sesiones y autorización:</strong> contador de consultas vistas por sesión; <code>@permission_required("consultas.add_consulta")</code> para el rol <em>recepcionista</em>; médicos solo ven sus propias consultas filtrando por <code>request.user</code>.</li>
-</ul>
+<section class="lesson-block"><h3>Paso 1: Control de versiones con ramas y Pull Requests</h3><p>Cada integrante trabajó en su rama con commits pequeños y los unió a <code>main</code> por Pull Request, incluida la migración inicial.</p>
+${figW('semana12-b-fig01', 1, 'Repositorio en GitHub con los Pull Requests ya unidos a main.')}
+${figW('semana12-b-fig03', 3, 'Pull Request de la migración inicial, listo para unirse.')}</section>
+
+<section class="lesson-block"><h3>Paso 2: Inicio de sesión, roles y sesiones</h3><p>Usuarios de prueba (clave <code>Uncp2026*</code>): <code>admin1</code>, <code>doc1</code>–<code>doc3</code> y <code>asist1</code>. Cada rol ve solo los menús que le corresponden; el administrador ve además Auditoría y Admin. Las sesiones expiran a los 30 minutos sin actividad y las cookies son seguras.</p>
+${figW('semana12-b-fig04', 4, 'Pantalla de inicio de sesión.')}
+${figW('semana12-b-fig05', 5, 'El administrador ve además los menús Auditoría y Admin.')}
+${figW('semana12-b-fig06', 6, 'Configuración de sesiones: expiran a los 30 minutos sin actividad y las cookies son seguras.')}</section>
+
+<section class="lesson-block"><h3>Paso 3: Reglas de negocio en el préstamo</h3><p>Solo se prestan equipos operativos con stock, el préstamo dura máximo 90 días, un docente puede tener hasta 3 préstamos activos, solo el asistente registra devoluciones y solo el administrador elimina equipos.</p>
+${figW('semana12-b-fig08', 8, 'El formulario no deja prestar si el docente ya tiene 3 préstamos activos.')}
+${figW('semana12-b-fig09', 9, 'Préstamo registrado correctamente.')}
+${figW('semana12-b-fig10', 10, 'Devolución registrada por el asistente.')}
+${figW('semana12-b-fig11', 11, 'No se puede eliminar un equipo que ya tiene préstamos.')}</section>
+
+<section class="lesson-block"><h3>Paso 4: Django Admin con acciones propias</h3><p>La lista de equipos muestra el estado en colores, el stock y los días desde el último mantenimiento; se añadieron las acciones «marcar en mantenimiento» y «enviar recordatorio de devolución», y los préstamos se filtran por estado con los días de retraso. Al iniciar sesión, el docente recibe un aviso si tiene préstamos vencidos.</p>
+${figW('semana12-b-fig12', 12, 'Lista de equipos con estado en colores, stock y días desde el último mantenimiento.')}
+${figW('semana12-b-fig13', 13, 'Acción propia: marcar equipos como «en mantenimiento».')}
+${figW('semana12-b-fig14', 14, 'Préstamos filtrados por estado, con los días de retraso.')}
+${figW('semana12-b-fig15', 15, 'Acción propia: enviar recordatorio de devolución.')}
+${figW('semana12-b-fig16', 16, 'Al iniciar sesión, el docente recibe un aviso si tiene préstamos vencidos.')}</section>
+
+<section class="lesson-block"><h3>Paso 5: Middleware de auditoría y control de acceso</h3><p>El asistente que intenta abrir Auditoría recibe un 403 y el intento queda registrado con usuario, IP y ruta; el administrador consulta el registro de auditoría.</p>
+${figW('semana12-b-fig17', 17, 'El asistente intenta entrar a Auditoría y recibe el error 403.')}
+${figW('semana12-b-fig18', 18, 'El intento queda registrado en la consola con usuario, IP y ruta.')}
+${figW('semana12-b-fig19', 19, 'Registro de auditoría que ve el administrador.')}</section>
+
+<section class="lesson-block"><h3>Tropiezos y cómo los resolví</h3><div class="theory-table"><table><thead><tr><th>Problema</th><th>Causa / solución</th></tr></thead><tbody>
+<tr><td><code>TemplateDoesNotExist</code></td><td>Las plantillas estaban en una rama sin subir; se integró la rama</td></tr>
+<tr><td>«no such table»</td><td>La migración no estaba aplicada; se ejecutó <code>migrate</code></td></tr>
+<tr><td>Cookie con «Expires: Sesión»</td><td>Es lo esperado: la sesión también se cierra al cerrar el navegador</td></tr>
+</tbody></table></div>
+${figW('semana12-b-fig20', 20, 'El error que apareció al probar.')}
+<div class="notice"><b>Conclusión.</b> Trabajar con ramas y Pull Requests ordena la integración; las reglas de negocio viven en formularios y vistas, y el middleware con permisos por rol deja trazabilidad de los accesos denegados.</div></section>
+
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 12 · INFORME GRUPAL · CASO 2</p><h3>Consultas médicas</h3><p>Plataforma para agendar y atender citas con cuatro roles: administradores, médicos, recepcionistas y pacientes. El historial clínico es de solo lectura (el médico solo agrega notas y cada apertura queda registrada). El trabajo se integró con tres Pull Requests, incluida la migración.</p>
 <div class="actions"><a class="lesson-repo" href="assets/semana12-practica-grupal-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab12-caso2-consultas-medicas">Consultar el código en GitHub ↗</a></div></section>
+
+<section class="lesson-block"><h3>Paso 1: Ramas, Pull Requests y datos de prueba</h3><p>Se aplicaron las migraciones y se cargaron los datos de prueba (clave <code>Uncp2026*</code>): <code>admin1</code>, <code>rec1</code>, <code>med1</code>–<code>med8</code> y <code>pac1</code>–<code>pac3</code>. Tropiezo: al inicio se trabajó sobre una copia antigua (4 commits, sin remoto), detectada con <code>git log</code>.</p>
+${figW('semana12-b-fig21', 21, 'Ramas del repositorio.')}
+${figW('semana12-b-fig22', 22, 'Los tres Pull Requests ya unidos a main.')}
+${figW('semana12-b-fig23', 23, 'Historial de commits en forma de grafo, con los merges.')}
+${figW('semana12-b-fig24', 24, 'Migraciones aplicadas y datos de prueba cargados sin errores.')}</section>
+
+<section class="lesson-block"><h3>Paso 2: Menús y vistas por rol</h3><p>Cada rol ve únicamente lo que le corresponde: la recepcionista, su grupo y sus menús; el médico, solo sus citas, que puede atender.</p>
+${figW('semana12-b-fig25', 25, 'Inicio de la recepcionista: muestra su grupo y solo los menús que le corresponden.')}
+${figW('semana12-b-fig26', 26, 'El médico solo ve sus citas y puede atenderlas.', 'half')}</section>
+
+<section class="lesson-block"><h3>Paso 3: Reglas de agendamiento y middleware de horario</h3><p>La cita debe ser en fecha futura, el médico debe pertenecer a la especialidad, el horario es de lunes a viernes de 8:00 a 18:00 y sábados de 8:00 a 13:00, las citas duran 30 minutos sin cruzarse, el DNI tiene 8 dígitos y los estudiantes usan correo <code>@uncp.edu.pe</code>. El middleware bloquea el agendamiento fuera del horario de atención.</p>
+${figW('semana12-b-fig27', 27, 'El formulario avisa, debajo del campo, que no se puede agendar en una fecha pasada.')}
+${figW('semana12-b-fig28', 28, 'Intento de agendar fuera del horario de atención: el middleware lo bloquea y avisa.')}
+${figW('semana12-b-fig29', 29, 'Cita agendada correctamente.')}</section>
+
+<section class="lesson-block"><h3>Paso 4: Historial clínico, permisos y auditoría</h3><p>El historial clínico de un paciente solo lo ven el médico y el propio paciente. Las sesiones se cierran a los 20 minutos sin actividad. Si un médico abre Reportes recibe un 403 y el intento queda registrado; el Admin muestra la agenda con filtros por fecha, estado y médico.</p>
+${figW('semana12-b-fig30', 30, 'Historial clínico de un paciente, visible solo para el médico y el propio paciente.')}
+${figW('semana12-b-fig31', 31, 'El médico intenta abrir Reportes, para lo que no tiene permiso, y recibe el error 403.')}
+${figW('semana12-b-fig32', 32, 'El intento queda registrado en la consola.')}
+<div class="notice"><b>Conclusión.</b> Los permisos por rol, la validación de horarios en middleware y el historial de solo lectura con registro de accesos resuelven un caso con datos sensibles sin depender de la buena fe del usuario.</div></section>
 </div>`;
 
 weeks[11].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Esta semana conecté tres aspectos críticos de cualquier aplicación real: formularios con validación, un panel de administración y seguridad de sesiones. El middleware me aclaró cómo Django procesa internamente cada petición. No es magia, es una cadena de capas bien definida.</p><h3>¿Cómo lo aprendí?</h3><p>El laboratorio de sistema web backend me obligó a usar formularios, admin y autenticación juntos. Ver cómo <code>@login_required</code> redirige automáticamente al login y cómo <code>cleaned_data</code> garantiza datos seguros fue la parte más práctica y útil.</p>`;
@@ -1115,55 +1481,37 @@ weeks[11].reflectionConfirmed = true;
 
 
 // Semana 13: APIs RESTful con Django REST Framework.
-weeks[12].theory = `
-<section class="lesson-block"><h3>Introducción a REST</h3><p>REST (Representational State Transfer) es un estilo arquitectónico para diseñar servicios web. Una API RESTful expone recursos mediante URLs y usa métodos HTTP para operar sobre ellos. Sus seis principios guían el diseño de APIs escalables e interoperables.</p>
-<div class="theory-table"><table><thead><tr><th>Principio</th><th>Descripción</th></tr></thead><tbody>
-<tr><td><strong>Stateless</strong></td><td>Cada petición contiene toda la información necesaria; el servidor no guarda estado del cliente entre requests</td></tr>
-<tr><td><strong>Client-Server</strong></td><td>Separación clara entre cliente (UI) y servidor (datos/lógica); cada uno evoluciona independientemente</td></tr>
-<tr><td><strong>Uniform Interface</strong></td><td>Recursos identificados por URLs, manipulados mediante representaciones JSON/XML y métodos HTTP estándar</td></tr>
-<tr><td><strong>Cacheable</strong></td><td>Las respuestas deben indicar si pueden cachearse para mejorar rendimiento y escalabilidad</td></tr>
-<tr><td><strong>Layered System</strong></td><td>El cliente no sabe si habla directamente con el servidor o pasa por proxies, balanceadores o cachés</td></tr>
-<tr><td><strong>HATEOAS</strong></td><td>Las respuestas incluyen hipervínculos a acciones disponibles; el cliente descubre la API navegando links</td></tr>
-</tbody></table></div></section>
+weeks[12].theory = `<div class="hooks-theory">
+<section class="lesson-block"><h3>Introducción a REST y HATEOAS</h3><p>REST (Representational State Transfer) es un estilo arquitectónico para diseñar servicios web. Una API RESTful expone recursos mediante URLs y usa métodos HTTP para operar sobre ellos. Sus seis principios guían el diseño de APIs escalables e interoperables.</p>
+<p class="diagram-label">Diagrama · Los seis principios de REST</p><div class="hook-grid"><div><code>Stateless</code><span>Cada petición lleva toda la información; el servidor no guarda estado del cliente</span></div><div><code>Client-Server</code><span>Cliente (UI) y servidor (datos/lógica) evolucionan por separado</span></div><div><code>Uniform Interface</code><span>Recursos con URL, representaciones JSON/XML y métodos HTTP estándar</span></div><div><code>Cacheable</code><span>Las respuestas indican si pueden cachearse</span></div><div><code>Layered System</code><span>El cliente no sabe si habla con el servidor o con proxies y balanceadores</span></div><div><code>HATEOAS</code><span>Las respuestas incluyen hipervínculos; el cliente descubre la API navegando</span></div></div></section>
 
-<section class="lesson-block"><h3>Diseño de Endpoints RESTful</h3><p>Los recursos se nombran en plural y en minúsculas. Las acciones se expresan con métodos HTTP, no con verbos en la URL.</p>
-<div class="theory-table"><table><thead><tr><th>Método</th><th>URL</th><th>Acción</th><th>Código</th></tr></thead><tbody>
+<section class="lesson-block"><h3>Diseño de endpoints RESTful</h3><p>Los recursos se nombran en plural y en minúsculas. Las acciones se expresan con métodos HTTP, no con verbos en la URL.</p>
+<p class="diagram-label">Diagrama · Métodos HTTP sobre un recurso</p><div class="theory-table"><table><thead><tr><th>Método</th><th>URL</th><th>Acción</th><th>Código</th></tr></thead><tbody>
 <tr><td><code>GET</code></td><td><code>/api/posts/</code></td><td>Listar todos los posts</td><td>200 OK</td></tr>
 <tr><td><code>POST</code></td><td><code>/api/posts/</code></td><td>Crear un nuevo post</td><td>201 Created</td></tr>
 <tr><td><code>GET</code></td><td><code>/api/posts/{id}/</code></td><td>Obtener un post específico</td><td>200 OK</td></tr>
-<tr><td><code>PUT</code></td><td><code>/api/posts/{id}/</code></td><td>Reemplazar post completo</td><td>200 OK</td></tr>
+<tr><td><code>PUT</code></td><td><code>/api/posts/{id}/</code></td><td>Reemplazar el post completo</td><td>200 OK</td></tr>
 <tr><td><code>PATCH</code></td><td><code>/api/posts/{id}/</code></td><td>Actualizar campos parciales</td><td>200 OK</td></tr>
 <tr><td><code>DELETE</code></td><td><code>/api/posts/{id}/</code></td><td>Eliminar el post</td><td>204 No Content</td></tr>
 </tbody></table></div></section>
 
-<section class="lesson-block"><h3>Serialización con Django REST Framework</h3><p>La serialización convierte objetos Python a JSON y viceversa. <code>ModelSerializer</code> genera automáticamente los campos desde el modelo.</p>
-<pre><code>from rest_framework import serializers
-from .models import Post
-
-class PostSerializer(serializers.ModelSerializer):
+<section class="lesson-block"><h3>Serialización con Django REST Framework</h3><p>La serialización convierte objetos Python a JSON y viceversa. <code>ModelSerializer</code> genera los campos desde el modelo.</p>
+<p class="diagram-label">Diagrama · Serializar y deserializar</p><div class="hook-flow"><span>Modelo / objeto Python</span><i>→</i><span>Serializer.data</span><i>→</i><span>JSON (Response)</span></div><div class="hook-flow"><span>JSON (request.data)</span><i>→</i><span>is_valid()</span><i>→</i><span>save() → Modelo</span></div>
+<pre><code>class PostSerializer(serializers.ModelSerializer):
     class Meta:
         model = Post
         fields = ["id", "titulo", "contenido", "fecha"]
-        # read_only_fields = ["fecha"]
 
-# Serializar (objeto Python → JSON)
-post = Post.objects.get(pk=1)
-s = PostSerializer(post)
-s.data   # {"id": 1, "titulo": "..."}
+s = PostSerializer(post)            # objeto → JSON
+s.data                              # {"id": 1, "titulo": "..."}
 
-# Deserializar (JSON → objeto)
-s = PostSerializer(data=request.data)
+s = PostSerializer(data=request.data)   # JSON → objeto
 if s.is_valid():
     s.save()</code></pre>
-<div class="theory-table"><table><thead><tr><th>Serializer avanzado</th><th>Uso</th></tr></thead><tbody>
-<tr><td><code>HyperlinkedModelSerializer</code></td><td>Expone el campo <code>url</code> y relaciones como hipervínculos en lugar de IDs</td></tr>
-<tr><td><code>ReadOnlyField(source="rel.campo")</code></td><td>Campo de solo lectura que sigue una relación</td></tr>
-<tr><td><code>SerializerMethodField()</code></td><td>Campo calculado; requiere método <code>get_&lt;campo&gt;(self, obj)</code></td></tr>
-<tr><td><code>validate_&lt;campo&gt;(self, value)</code></td><td>Validación por campo específico</td></tr>
-<tr><td><code>validate(self, data)</code></td><td>Validación cruzada entre campos</td></tr>
-</tbody></table></div></section>
+<p class="diagram-label">Diagrama · Serializadores avanzados</p><div class="hook-grid"><div><code>HyperlinkedModelSerializer</code><span>Expone <code>url</code> y relaciones como hipervínculos</span></div><div><code>ReadOnlyField(source=…)</code><span>Campo de solo lectura que sigue una relación</span></div><div><code>SerializerMethodField()</code><span>Campo calculado con <code>get_&lt;campo&gt;(self, obj)</code></span></div><div><code>validate_&lt;campo&gt;()</code><span>Validación por campo</span></div><div><code>validate(self, data)</code><span>Validación cruzada entre campos</span></div></div></section>
 
-<section class="lesson-block"><h3>Filtrado, Paginación y Throttling</h3><p>DRF permite filtrar por query params, paginar resultados y limitar el uso por usuario o IP. Configurando <code>REST_FRAMEWORK</code> en <code>settings.py</code> se aplica a toda la API sin repetir código en las vistas.</p>
+<section class="lesson-block"><h3>Filtrado, paginación y límites de uso (throttling)</h3><p>DRF filtra por query params, pagina resultados y limita el uso por usuario o IP. Configurando <code>REST_FRAMEWORK</code> en settings.py se aplica a toda la API sin repetir código en las vistas.</p>
+<p class="diagram-label">Diagrama · Una petición con filtros</p><div class="hook-flow"><span>?search=laptop</span><i>→</i><span>filtro + orden</span><i>→</i><span>paginación</span><i>→</i><span>throttling</span><i>→</i><span>JSON paginado</span></div>
 <pre><code>REST_FRAMEWORK = {
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",
@@ -1180,22 +1528,13 @@ if s.is_valid():
     "DEFAULT_THROTTLE_RATES": {"anon": "100/day", "user": "1000/day"},
 }
 
-# En el ViewSet
-filterset_fields = ["publicado", "autor"]
-search_fields    = ["titulo", "contenido"]
-ordering_fields  = ["fecha", "titulo"]
-
-# Respuesta paginada
 # {"count": 100, "next": "/api/posts/?page=2",
 #  "previous": null, "results": [...]}</code></pre>
-<p>Al superar el límite configurado, la API responde <strong>429 Too Many Requests</strong> con la cabecera <code>Retry-After</code>. Los usuarios anónimos tienen un límite más restrictivo que los autenticados.</p></section>
+<div class="notice"><b>429 Too Many Requests.</b> Al superar el límite la API responde 429 con la cabecera <code>Retry-After</code>; los anónimos tienen un límite más restrictivo que los autenticados.</div></section>
 
-<section class="lesson-block"><h3>ViewSets y Routers</h3><p><code>ModelViewSet</code> genera automáticamente las 6 operaciones CRUD. <code>DefaultRouter</code> registra todas las URLs con una sola línea. El decorador <code>@action</code> añade endpoints personalizados sin romper esa estructura.</p>
-<pre><code>from rest_framework.viewsets import ModelViewSet
-from rest_framework.decorators import action
-from rest_framework.response import Response
-
-class PostViewSet(ModelViewSet):
+<section class="lesson-block"><h3>ViewSets y routers</h3><p><code>ModelViewSet</code> genera las operaciones CRUD y <code>DefaultRouter</code> registra todas las URLs con una línea. El decorador <code>@action</code> añade endpoints personalizados sin romper esa estructura.</p>
+<p class="diagram-label">Diagrama · De ViewSet a rutas</p><div class="hook-flow"><span>PostViewSet</span><i>→</i><span>router.register("posts")</span><i>→</i><span>/api/posts/ y /api/posts/{id}/</span></div>
+<pre><code>class PostViewSet(ModelViewSet):
     queryset = Post.objects.all()
     serializer_class = PostSerializer
 
@@ -1204,22 +1543,13 @@ class PostViewSet(ModelViewSet):
         qs = self.get_queryset().filter(publicado=True)
         return Response(PostSerializer(qs, many=True).data)
 
-# urls.py
-from rest_framework.routers import DefaultRouter
 router = DefaultRouter()
 router.register("posts", PostViewSet)
-urlpatterns = [path("api/", include(router.urls))]
-# Genera: GET/POST  /api/posts/
-#         GET/PUT/PATCH/DELETE  /api/posts/{id}/</code></pre></section>
+urlpatterns = [path("api/", include(router.urls))]</code></pre></section>
 
 <section class="lesson-block"><h3>AJAX, CSRF y CORS</h3><p>Al consumir la API desde el navegador hay que manejar la protección CSRF de Django y configurar CORS para peticiones desde otros dominios.</p>
-<div class="theory-table"><table><thead><tr><th>Concepto</th><th>Descripción</th></tr></thead><tbody>
-<tr><td><strong>AJAX</strong></td><td>Peticiones HTTP asíncronas con <code>fetch()</code>; no recargan la página</td></tr>
-<tr><td><strong>CSRF</strong></td><td>Django exige un token secreto en peticiones mutantes (POST/PUT/PATCH/DELETE) para prevenir CSRF</td></tr>
-<tr><td><strong>CORS</strong></td><td>El navegador bloquea peticiones desde otro origen; <code>django-cors-headers</code> añade las cabeceras <code>Access-Control-Allow-*</code></td></tr>
-</tbody></table></div>
-<pre><code># AJAX con token CSRF (frontend JS)
-fetch("/api/posts/", {
+<p class="diagram-label">Diagrama · Tres conceptos del navegador</p><div class="hook-grid"><div><code>AJAX</code><span>Peticiones asíncronas con <code>fetch()</code>; no recargan la página</span></div><div><code>CSRF</code><span>Token secreto en peticiones mutantes (POST/PUT/PATCH/DELETE)</span></div><div><code>CORS</code><span>El navegador bloquea otro origen; <code>django-cors-headers</code> añade <code>Access-Control-Allow-*</code></span></div></div>
+<pre><code>fetch("/api/posts/", {
     method: "POST",
     headers: {
         "Content-Type": "application/json",
@@ -1228,29 +1558,107 @@ fetch("/api/posts/", {
     body: JSON.stringify(data),
 })
 
-# settings.py — CORS (pip install django-cors-headers)
-INSTALLED_APPS += ["corsheaders"]
+# settings.py — pip install django-cors-headers
 MIDDLEWARE = ["corsheaders.middleware.CorsMiddleware", ...]
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-    "https://mifrontend.com",
-]
+CORS_ALLOWED_ORIGINS = ["http://localhost:3000", "https://mifrontend.com"]
 CSRF_TRUSTED_ORIGINS = ["http://localhost:3000"]</code></pre>
-<p>No usar <code>CORS_ALLOW_ALL_ORIGINS = True</code> en producción. <code>CorsMiddleware</code> debe ir antes de <code>CommonMiddleware</code> para que el preflight OPTIONS reciba las cabeceras correctas.</p></section>
-`;
+<div class="notice"><b>Buenas prácticas.</b> No usar <code>CORS_ALLOW_ALL_ORIGINS = True</code> en producción, y colocar <code>CorsMiddleware</code> antes de <code>CommonMiddleware</code> para que el preflight OPTIONS reciba las cabeceras correctas.</div></section>
+</div>`;
 
 weeks[12].labHtml = `<div class="week13-lab">
-<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 13 · INFORME</p><h3>API RESTful con Django REST Framework (DRF)</h3><p>Práctica individual de cinco fases para diseñar, implementar y documentar una API RESTful completa. Caso de estudio: API Catálogo de Productos con recursos Categoría y Producto.</p></section>
-
-<section class="lesson-block"><h3>Práctica 1 (individual): API Catálogo de Productos — 5 fases</h3><p>Proyecto Django 6.1.3 con DRF 3.18.3 que implementa los principios REST y herramientas avanzadas: serialización hipervinculada, ViewSets, Routers, FilterSet, paginación personalizada, throttling, CORS y documentación OpenAPI/Swagger generada con drf-spectacular.</p>
-<ul>
-<li><strong>Fase 1 — Setup y configuración:</strong> proyecto <code>config</code> + app <code>productos</code>. Toda la política de la API centralizada en <code>REST_FRAMEWORK</code>: autenticación (session + basic), permiso global <code>IsAuthenticatedOrReadOnly</code>, paginación, filtros, throttling (<code>AnonRateThrottle</code> 20/min, <code>UserRateThrottle</code> 100/min) y esquema OpenAPI con <code>drf-spectacular</code>. Verificación con <code>python manage.py check</code> sin errores.</li>
-<li><strong>Fase 2 — Modelos y serialización avanzada:</strong> modelos <code>Categoria</code> y <code>Producto</code> (ForeignKey, campo <code>estado</code> activo/inactivo, campos de auditoría, índices en <code>estado</code> y <code>creado</code>). Serialización con <code>HyperlinkedModelSerializer</code>, <code>ReadOnlyField</code>, <code>SerializerMethodField</code> (<code>precio_con_igv</code> × 1.18), campo <code>links</code> HATEOAS (self, categoria, colección) y validaciones cruzadas. 15 objetos cargados con fixture JSON.</li>
-<li><strong>Fase 3 — ViewSets y Routers:</strong> <code>ModelViewSet</code> con <code>select_related("categoria")</code> para evitar N+1. Acciones <code>@action</code>: <code>GET /api/productos/activos/</code>, <code>POST /api/productos/{id}/desactivar/</code> y <code>GET /api/categorias/{id}/productos/</code>. Enrutamiento automático con <code>DefaultRouter</code> y vista raíz navegable.</li>
-<li><strong>Fase 4 — Filtrado, paginación y throttling:</strong> <code>ProductoFilter</code> con <code>precio_min</code>/<code>precio_max</code> (lookups <code>gte</code>/<code>lte</code>) y <code>categoria_nombre</code> (<code>icontains</code>). <code>SearchFilter</code> en nombre, descripción y categoría. Paginación configurable (<code>page_size=5</code>, máx. 20). Throttling verificado: 429 Too Many Requests con cabecera <code>Retry-After</code>.</li>
-<li><strong>Fase 5 — CORS, CSRF y documentación:</strong> <code>django-cors-headers</code> con orígenes explícitos; preflight verificado con <code>cURL</code> desde origen permitido y denegado. CSRF con <code>CSRF_TRUSTED_ORIGINS</code>. Swagger UI en <code>/api/docs/</code>, ReDoc en <code>/api/redoc/</code> y esquema <code>schema.yml</code> generado con <code>manage.py spectacular</code>.</li>
-</ul>
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 13 · INFORME</p><h3>API Catálogo de Productos con Django REST Framework</h3><p>Práctica individual de cinco fases para diseñar, implementar y documentar una API RESTful con dos recursos relacionados: Categoría y Producto. Aplica los principios REST y un HATEOAS básico, con serialización avanzada, ViewSets con Router, filtrado, paginación, throttling, CORS/CSRF y documentación OpenAPI con drf-spectacular.</p>
+<div class="theory-table"><table><thead><tr><th>Herramienta</th><th>Versión</th><th>Uso</th></tr></thead><tbody>
+<tr><td>Python / Django</td><td>3.13 / 6.1.3</td><td>Lenguaje y framework web</td></tr>
+<tr><td>djangorestframework</td><td>3.18.3</td><td>Construcción de la API REST</td></tr>
+<tr><td>django-filter</td><td>26.2</td><td>Filtrado por query params</td></tr>
+<tr><td>django-cors-headers</td><td>4.9.0</td><td>Middleware CORS</td></tr>
+<tr><td>drf-spectacular</td><td>0.30.0</td><td>Esquema OpenAPI 3 y Swagger UI</td></tr>
+</tbody></table></div>
 <div class="actions"><a class="lesson-repo" href="assets/semana13-api-drf-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab13-api-drf">Consultar el código en GitHub ↗</a></div></section>
+
+<section class="lesson-block"><h3>Paso 0: Entorno y repositorio</h3><p>Se creó el entorno virtual, se instalaron las dependencias y se generó <code>requirements.txt</code>. El <code>.gitignore</code> excluye <code>venv/</code>, <code>__pycache__/</code>, <code>db.sqlite3</code> y <code>.env</code>, y se hizo el primer commit y push al repositorio.</p>
+<pre><code>python -m venv venv
+venv\Scripts\activate
+pip install django djangorestframework django-cors-headers drf-spectacular django-filter
+pip freeze &gt; requirements.txt</code></pre>
+${figW('semana13-fig01', 1, 'Instalación de Django, DRF, django-filter, django-cors-headers y drf-spectacular en el entorno virtual.')}
+${figW('semana13-fig02', 2, 'Primer commit (estructura inicial) y push a la rama main del repositorio lab13-api-drf.')}</section>
+
+<section class="lesson-block"><h3>Paso 1 · Fase 1: Setup y configuración de DRF</h3><p>Se creó el proyecto <code>config</code> y la app <code>productos</code>. Para no escribir permisos en las vistas, toda la política de la API se centralizó en el diccionario <code>REST_FRAMEWORK</code> de settings.py: autenticación (session + basic), permiso global <code>IsAuthenticatedOrReadOnly</code>, paginación (<code>PAGE_SIZE</code> 5), filtros, throttling (anónimos 20/min, usuarios 100/min) y esquema OpenAPI. También se registraron las apps, se colocó <code>CorsMiddleware</code> al inicio de <code>MIDDLEWARE</code> y se configuraron <code>CORS_ALLOWED_ORIGINS</code>, <code>CSRF_TRUSTED_ORIGINS</code> y <code>SPECTACULAR_SETTINGS</code>.</p>
+${figW('semana13-fig03', 3, 'Configuración global REST_FRAMEWORK en settings.py y verificación con manage.py check (0 issues).')}</section>
+
+<section class="lesson-block"><h3>Paso 2 · Fase 2: Modelos y serialización avanzada</h3><p><code>Producto</code> se relaciona con <code>Categoria</code> mediante <code>ForeignKey</code> (<code>related_name="productos"</code>), tiene un campo <code>estado</code> activo/inactivo, campos de auditoría y índices en <code>estado</code> y <code>creado</code>, los más usados al filtrar y ordenar.</p>
+<ul><li><b>HyperlinkedModelSerializer:</b> cada recurso expone su <code>url</code> y la categoría como hipervínculo.</li><li><b>Solo lectura:</b> <code>categoria_nombre</code> (<code>ReadOnlyField</code>), <code>creado</code> y <code>actualizado</code>.</li><li><b>SerializerMethodField:</b> <code>precio_con_igv</code> (precio × 1.18), <code>total_productos</code> y <code>links</code>.</li><li><b>HATEOAS básico:</b> <code>links</code> devuelve <code>self</code>, <code>categoria</code> y <code>coleccion</code>.</li><li><b>Validación en el serializador:</b> <code>validate_precio</code> (&gt; 0), <code>validate_nombre</code> (mínimo 3 caracteres) y <code>validate()</code> para «un producto activo no puede tener stock 0».</li><li><b>Sin datos sensibles:</b> tupla <code>fields</code> explícita en lugar de <code>"__all__"</code>.</li></ul>
+<pre><code>class ProductoSerializer(serializers.HyperlinkedModelSerializer):
+    categoria = serializers.HyperlinkedRelatedField(
+        view_name='categoria-detail', queryset=Categoria.objects.all())
+    categoria_nombre = serializers.ReadOnlyField(source='categoria.nombre')
+    precio_con_igv = serializers.SerializerMethodField()
+    links = serializers.SerializerMethodField()
+
+    def validate(self, data):
+        estado = data.get('estado', getattr(self.instance, 'estado', 'activo'))
+        stock = data.get('stock', getattr(self.instance, 'stock', 0))
+        if estado == 'activo' and stock == 0:
+            raise serializers.ValidationError(
+                {'stock': 'Un producto activo debe tener stock mayor a 0.'})
+        return data</code></pre>
+<p>Un fixture cargó 3 categorías y 12 productos (9 activos y 3 inactivos), y los modelos se registraron en el Admin.</p>
+${figW('semana13-fig04', 4, 'Generación y aplicación de migraciones de los modelos Categoria y Producto.')}
+${figW('semana13-fig05', 5, 'Carga de datos iniciales con loaddata (15 objetos instalados).')}
+${figW('semana13-fig06', 6, 'Listado de los 12 productos en el Django Admin con filtros por estado y categoría.')}</section>
+
+<section class="lesson-block"><h3>Paso 3 · Fase 3: ViewSets y Routers</h3><p><code>ModelViewSet</code> mapea los métodos HTTP a acciones (GET → list/retrieve, POST → create, PUT/PATCH → update, DELETE → destroy). Las vistas quedan delgadas y usan <code>select_related("categoria")</code> para evitar el problema de N+1 consultas. Los endpoints personalizados usan <code>@action</code>:</p>
+<div class="theory-table"><table><thead><tr><th>Endpoint</th><th>Tipo</th></tr></thead><tbody>
+<tr><td><code>GET /api/productos/activos/</code></td><td>Acción de colección (<code>detail=False</code>)</td></tr>
+<tr><td><code>POST /api/productos/{id}/desactivar/</code></td><td>Acción de detalle (<code>detail=True</code>)</td></tr>
+<tr><td><code>GET /api/categorias/{id}/productos/</code></td><td>Productos de una categoría (<code>detail=True</code>)</td></tr>
+</tbody></table></div>
+<pre><code>router = DefaultRouter()
+router.register(r'categorias', CategoriaViewSet)
+router.register(r'productos', ProductoViewSet)
+
+urlpatterns = [path('', include(router.urls))]</code></pre>
+${figW('semana13-fig07', 7, 'Api Root generado por el DefaultRouter con los recursos categorias y productos.')}
+${figW('semana13-fig08', 8, 'GET /api/productos/: respuesta paginada (count 12, next, previous) con url y categoría hipervinculadas.')}
+${figW('semana13-fig09', 9, 'GET /api/productos/1/: detalle con precio_con_igv y enlaces HATEOAS (self, categoria, coleccion).')}
+${figW('semana13-fig10', 10, 'Acción personalizada GET /api/productos/activos/ (detail=False): 9 productos activos.')}
+${figW('semana13-fig11', 11, 'Acción personalizada GET /api/categorias/1/productos/ (detail=True): productos de la categoría Laptops.')}</section>
+
+<section class="lesson-block"><h3>Paso 4 · Fase 4: Filtrado, paginación y throttling</h3><p>El filtrado se resuelve sobre el QuerySet (evaluación perezosa), sin convertir los resultados a listas en memoria. Se definió <code>ProductoFilter</code> con <code>precio_min</code>/<code>precio_max</code> (<code>gte</code>/<code>lte</code>) y <code>categoria_nombre</code> (<code>icontains</code>), más <code>search_fields</code>, <code>ordering_fields</code> y una paginación propia (<code>page_size</code> 5, máximo 20 con <code>?page_size</code>).</p>
+<div class="theory-table"><table><thead><tr><th>Petición</th><th>count</th><th>Comprobación</th></tr></thead><tbody>
+<tr><td><code>?estado=activo&amp;page=2&amp;ordering=-creado</code></td><td>9</td><td>Filtro + paginación + orden</td></tr>
+<tr><td><code>?search=laptop</code></td><td>4</td><td>SearchFilter</td></tr>
+<tr><td><code>?precio_min=500&amp;precio_max=2000&amp;ordering=precio</code></td><td>4</td><td>Rango de precio ascendente</td></tr>
+<tr><td><code>?categoria=2&amp;ordering=-precio</code></td><td>4</td><td>Celulares del más caro al más barato</td></tr>
+<tr><td><code>?page_size=10</code></td><td>12</td><td>10 resultados por página</td></tr>
+</tbody></table></div>
+${figW('semana13-fig12', 12, 'Ejemplo de la guía: ?estado=activo&page=2&ordering=-creado (count 9, página 2).')}
+${figW('semana13-fig13', 13, 'Búsqueda con SearchFilter: ?search=laptop (4 resultados).')}
+${figW('semana13-fig14', 14, 'Filtro por rango de precio con orden ascendente: ?precio_min=500&precio_max=2000&ordering=precio.')}
+${figW('semana13-fig15', 15, 'Filtro por categoría con orden descendente de precio: ?categoria=2&ordering=-precio.')}
+${figW('semana13-fig16', 16, 'Paginación configurable por el cliente: ?page_size=10.')}
+${figW('semana13-fig17', 17, 'Formulario de filtros generado automáticamente por DjangoFilterBackend, SearchFilter y OrderingFilter.')}
+<div class="notice"><b>Throttling.</b> Con <code>AnonRateThrottle</code> en 20 peticiones por minuto, al superar el límite como anónimo (ventana de incógnito) la API responde 429 con <code>Retry-After</code>. No es un error del servidor: es la protección contra scraping y abuso; los usuarios autenticados tienen 100 por minuto.</div>
+${figW('semana13-fig18', 18, 'Throttling activo: HTTP 429 Too Many Requests con Retry-After para un cliente anónimo.')}</section>
+
+<section class="lesson-block"><h3>Paso 5 · Fase 5: Documentación, CORS y CSRF</h3><p>drf-spectacular publica el esquema en <code>/api/schema/</code>, Swagger UI en <code>/api/docs/</code> y ReDoc en <code>/api/redoc/</code>. Para que infiera los tipos de los <code>SerializerMethodField</code> se añadieron anotaciones de retorno (<code>-&gt; int</code>, <code>-&gt; Decimal</code>, <code>-&gt; dict</code>); <code>schema.yml</code> se generó con <code>manage.py spectacular</code>, sin editarlo a mano.</p>
+${figW('semana13-fig19', 19, 'manage.py check sin errores y generación de schema.yml con manage.py spectacular, sin warnings.')}
+${figW('semana13-fig20', 20, 'Swagger UI en /api/docs/: API Catálogo de Productos v1.0.0 (OAS 3.0).')}
+${figW('semana13-fig21', 21, 'Parámetros de GET /api/productos/ documentados automáticamente (filtros, ordering, page y page_size).')}
+<p><b>CORS.</b> El navegador envía una petición preflight OPTIONS antes de un POST de origen cruzado; <code>django-cors-headers</code> solo responde con <code>Access-Control-Allow-*</code> si el origen está en <code>CORS_ALLOWED_ORIGINS</code>. No se usó <code>CORS_ALLOW_ALL_ORIGINS</code>.</p>
+<pre><code>curl -i -X OPTIONS http://127.0.0.1:8000/api/productos/ -H "Origin: http://localhost:5173" -H "Access-Control-Request-Method: POST"</code></pre>
+${figW('semana13-fig22', 22, 'Preflight desde un origen permitido: se devuelven access-control-allow-origin, -methods y -headers (incluye x-csrftoken).')}
+${figW('semana13-fig23', 23, 'Preflight desde un origen no permitido: no se devuelven cabeceras Access-Control-*, por lo que el navegador bloquea la petición.')}
+<p><b>CSRF y permisos.</b> <code>SessionAuthentication</code> exige el token en <code>X-CSRFToken</code> con el origen del frontend en <code>CSRF_TRUSTED_ORIGINS</code>; para clientes externos (cURL, Postman) se usa <code>BasicAuthentication</code>. No se usó <code>@csrf_exempt</code>. <code>IsAuthenticatedOrReadOnly</code> permite lecturas públicas y restringe las escrituras.</p>
+${figW('semana13-fig24', 24, 'POST anónimo rechazado con 403 Forbidden: «Las credenciales de autenticación no se proveyeron».')}
+${figW('semana13-fig25', 25, 'POST autenticado: 201 Created, cabecera Location y respuesta con enlaces HATEOAS.')}
+<p><b>Validación.</b> Con datos inválidos el serializador devuelve 400 con mensajes por campo; DRF ejecuta primero las validaciones de cada campo y solo si pasan ejecuta <code>validate()</code>, por eso aún no aparece el error de stock.</p>
+${figW('semana13-fig26', 26, 'Validación en el serializador: 400 Bad Request con errores en nombre y precio.')}
+${figW('semana13-fig27', 27, 'Acción personalizada POST /api/productos/14/desactivar/: 200 OK y estado cambiado a «inactivo».')}</section>
+
+<section class="lesson-block"><h3>Control de versiones y conclusiones</h3><p>Se hizo un commit por fase con Conventional Commits (estructura inicial, <code>feat(fase1)</code> … <code>feat(fase5)</code>). Los puntos donde se recurrió a IA (CORS, CSRF y documentación) quedaron registrados en el código con el formato <code># IA: [problema] → Solución manual: [explicación]</code>, y los códigos 403 y 429 se analizaron hasta su causa raíz.</p>
+<div class="notice"><b>Conclusión.</b> Centralizar la configuración en <code>REST_FRAMEWORK</code> mantiene las vistas delgadas; <code>HyperlinkedModelSerializer</code> y el campo <code>links</code> dan un HATEOAS básico; validar en el serializador concentra la lógica y produce 400 claros por campo; <code>ModelViewSet</code> con <code>DefaultRouter</code> genera el CRUD y <code>@action</code> lo extiende; filtrar sobre el QuerySet, los índices y el throttling cuidan el rendimiento; y CORS explícito, CSRF activo y OpenAPI dejan la API lista para un frontend desacoplado y para la Semana 14 (microservicios).</div></section>
 </div>`;
 
 weeks[12].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Esta semana entendí la diferencia entre construir vistas HTML y construir una API. Con DRF el servidor ya no devuelve HTML sino datos que cualquier cliente puede consumir. El concepto de serialización como puente entre el modelo y el JSON fue el más importante de la semana.</p><h3>¿Cómo lo aprendí?</h3><p>El laboratorio de sistema web backend me mostró el flujo completo: modelo → serializer → viewset → router → endpoint listo para consumir. Ver cómo ViewSet + Router generan seis endpoints en pocas líneas dejó claro por qué DRF es el estándar para APIs con Django.</p>`;
@@ -1258,28 +1666,20 @@ weeks[12].reflectionConfirmed = true;
 
 
 // Semana 14: Microservicios, Docker y Contenedorización.
-weeks[13].theory = `
-<section class="lesson-block"><h3>Monolito vs Microservicios</h3><p>Una arquitectura <strong>monolítica</strong> agrupa toda la lógica (UI, autenticación, productos, pedidos, pagos) en un único proyecto y deploy. Los <strong>microservicios</strong> dividen esa lógica en servicios pequeños e independientes, cada uno con su propia responsabilidad, base de datos y ciclo de deploy.</p>
-<div class="theory-table"><table><thead><tr><th>Aspecto</th><th>Monolito</th><th>Microservicios</th></tr></thead><tbody>
-<tr><td>Deploy</td><td>Un único deploy de todo</td><td>Deploy independiente por servicio</td></tr>
-<tr><td>Escalado</td><td>Se escala toda la app</td><td>Se escala solo el servicio que lo necesita</td></tr>
-<tr><td>Fallo</td><td>Un bug puede tirar todo</td><td>El fallo queda aislado al servicio afectado</td></tr>
-<tr><td>Tecnología</td><td>Un solo stack</td><td>Cada servicio puede usar el stack más adecuado</td></tr>
-<tr><td>Complejidad</td><td>Baja al inicio</td><td>Alta: red, consistencia, infraestructura</td></tr>
-<tr><td>Latencia</td><td>Llamadas en memoria</td><td>Llamadas HTTP o mensajes entre servicios</td></tr>
-</tbody></table></div></section>
+weeks[13].theory = `<div class="hooks-theory">
+<section class="lesson-block"><h3>Introducción a los microservicios: monolito frente a microservicios</h3><p>Una arquitectura <strong>monolítica</strong> agrupa toda la lógica (UI, autenticación, productos, pedidos, pagos) en un único proyecto y deploy. Los <strong>microservicios</strong> dividen esa lógica en servicios pequeños e independientes, cada uno con su responsabilidad, base de datos y ciclo de deploy.</p>
+<p class="diagram-label">Diagrama · Monolito frente a microservicios</p><div class="hook-cards two">
+<div><b>Monolito</b><span>Un único deploy de todo · se escala toda la app · un bug puede tirar todo · un solo stack · complejidad baja al inicio · llamadas en memoria.</span></div>
+<div><b>Microservicios</b><span>Deploy independiente por servicio · se escala solo lo necesario · el fallo queda aislado · stack a elección · complejidad alta (red, consistencia, infraestructura) · llamadas HTTP o mensajes.</span></div></div></section>
 
-<section class="lesson-block"><h3>Arquitectura con API Gateway</h3><p>El <strong>API Gateway</strong> actúa como punto de entrada único para todos los clientes. Enruta cada petición al microservicio correcto y centraliza autenticación, logging y rate limiting. Cada servicio tiene su propia base de datos (<em>Database per Service</em> pattern), lo que garantiza autonomía e independencia de deploy.</p>
-<div class="theory-table"><table><thead><tr><th>Componente</th><th>Rol</th></tr></thead><tbody>
-<tr><td>Cliente (React / Mobile)</td><td>Envía todas las peticiones al gateway</td></tr>
-<tr><td>API Gateway</td><td>Autentica, enruta y registra; es el único punto expuesto</td></tr>
-<tr><td>Auth Service (:8001)</td><td>Gestiona usuarios, tokens JWT y permisos</td></tr>
-<tr><td>Product Service (:8002)</td><td>CRUD de productos con su propia DB</td></tr>
-<tr><td>Order Service (:8003)</td><td>Gestiona pedidos; consulta stock al Product Service</td></tr>
-<tr><td>Notification Service (:8004)</td><td>Envía correos y notificaciones de forma asíncrona</td></tr>
-</tbody></table></div></section>
+<section class="lesson-block"><h3>Arquitectura con API Gateway</h3><p>El <strong>API Gateway</strong> es el punto de entrada único: enruta cada petición al microservicio correcto y centraliza autenticación, logging y rate limiting. Cada servicio tiene su propia base de datos (<em>Database per Service</em>), lo que garantiza autonomía e independencia de deploy.</p>
+<p class="diagram-label">Diagrama · Arquitectura de referencia</p><div class="hook-flow"><span>Cliente<br>React / Mobile</span><i>→</i><span><b>API Gateway</b><br>autentica · enruta · registra</span><i>→</i><span>Auth :8001<br>Product :8002<br>Order :8003<br>Notification :8004</span></div>
+<div class="hook-grid"><div><code>Auth Service</code><span>Usuarios, tokens JWT y permisos</span></div><div><code>Product Service</code><span>CRUD de productos con su propia DB</span></div><div><code>Order Service</code><span>Pedidos; consulta stock al Product Service</span></div><div><code>Notification Service</code><span>Correos y notificaciones asíncronas</span></div></div></section>
 
-<section class="lesson-block"><h3>Comunicación entre Servicios</h3><p>Los servicios pueden comunicarse de forma <strong>síncrona</strong> (REST/HTTP — espera respuesta inmediata) o <strong>asíncrona</strong> (mensajes via RabbitMQ/Kafka — desacoplado y más resiliente ante fallos).</p>
+<section class="lesson-block"><h3>Comunicación entre servicios</h3><p>Los servicios se comunican de forma <strong>síncrona</strong> (REST/HTTP: espera respuesta inmediata) o <strong>asíncrona</strong> (mensajes con RabbitMQ/Kafka: desacoplada y más resiliente).</p>
+<p class="diagram-label">Diagrama · Síncrona frente a asíncrona</p><div class="hook-cards two">
+<div><b>Síncrona · REST / HTTP</b><span>Simple y con respuesta inmediata; hay acoplamiento: si falla el destino, falla el origen.</span></div>
+<div><b>Asíncrona · RabbitMQ / Kafka</b><span>Desacoplada y resiliente; consistencia eventual y más difícil de depurar.</span></div></div>
 <pre><code># Síncrona — Order Service llama a Product Service
 import requests
 
@@ -1290,29 +1690,24 @@ def verificar_stock(product_id):
     )
     return resp.json()["stock"] &gt; 0
 
-# Si Product Service cae, Order Service también falla → acoplamiento</code></pre>
-<div class="theory-table"><table><thead><tr><th>Tipo</th><th>Protocolo</th><th>Ventaja</th><th>Desventaja</th></tr></thead><tbody>
-<tr><td><strong>Síncrona</strong></td><td>REST / HTTP</td><td>Simple, respuesta inmediata</td><td>Acoplamiento; si falla el destino, falla el origen</td></tr>
-<tr><td><strong>Asíncrona</strong></td><td>RabbitMQ / Kafka</td><td>Desacoplado, resiliente</td><td>Consistencia eventual, más complejo de depurar</td></tr>
-</tbody></table></div></section>
+# Si Product Service cae, Order Service también falla → acoplamiento</code></pre></section>
 
-<section class="lesson-block"><h3>Contenedores con Docker</h3><p>Docker empaqueta cada microservicio con todas sus dependencias en una <strong>imagen reproducible</strong>. <code>docker compose</code> permite levantar todos los servicios con un solo comando durante el desarrollo.</p>
-<pre><code># Dockerfile (multi-stage para imagen más ligera y segura)
-FROM python:3.11-slim AS builder
+<section class="lesson-block"><h3>Contenedores con Docker</h3><p>Docker empaqueta cada microservicio con sus dependencias en una <strong>imagen reproducible</strong>; <code>docker compose</code> levanta todos los servicios con un solo comando.</p>
+<p class="diagram-label">Diagrama · Dockerfile multi-stage</p><div class="hook-flow"><span><b>builder</b><br>compila wheels</span><i>→</i><span><b>runtime</b><br>instala wheels, usuario app</span><i>→</i><span>gunicorn :8000</span></div>
+<pre><code>FROM python:3.11-slim AS builder
 COPY requirements.txt .
 RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
 
 FROM python:3.11-slim AS runtime
-RUN groupadd --system app && useradd --system --gid app app
+RUN groupadd --system app &amp;&amp; useradd --system --gid app app
 COPY --from=builder /wheels /wheels
 RUN pip install --no-cache /wheels/*
 COPY --chown=app:app . /app
 WORKDIR /app
 USER app              # nunca correr como root
 EXPOSE 8000
-CMD ["gunicorn", "product_service.wsgi:application", "--bind", "0.0.0.0:8000"]
-
-# docker-compose.yml
+CMD ["gunicorn", "product_service.wsgi:application", "--bind", "0.0.0.0:8000"]</code></pre>
+<pre><code># docker-compose.yml
 services:
   db:
     image: postgres:15-alpine
@@ -1320,7 +1715,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      test: ["CMD-SHELL", "pg_isready -U $$\${POSTGRES_USER}"]
   web:
     build: .
     env_file: .env
@@ -1328,21 +1723,10 @@ services:
     depends_on:
       db:
         condition: service_healthy</code></pre>
-<div class="theory-table"><table><thead><tr><th>Comando</th><th>Función</th></tr></thead><tbody>
-<tr><td><code>docker compose up -d --build</code></td><td>Construye imágenes y levanta los servicios en segundo plano</td></tr>
-<tr><td><code>docker compose ps</code></td><td>Lista los servicios y su estado (healthy / starting)</td></tr>
-<tr><td><code>docker compose exec web python manage.py migrate</code></td><td>Ejecuta un comando dentro del contenedor <em>web</em></td></tr>
-<tr><td><code>docker compose up -d --scale web=2</code></td><td>Escala el servicio <em>web</em> a 2 réplicas</td></tr>
-<tr><td><code>docker stats --no-stream</code></td><td>Muestra el uso de CPU y memoria de los contenedores</td></tr>
-</tbody></table></div></section>
+<p class="diagram-label">Diagrama · Comandos de Docker Compose</p><div class="hook-grid"><div><code>docker compose up -d --build</code><span>Construye imágenes y levanta los servicios</span></div><div><code>docker compose ps</code><span>Lista servicios y estado (healthy / starting)</span></div><div><code>docker compose exec web …</code><span>Ejecuta un comando dentro del contenedor web</span></div><div><code>up -d --scale web=2</code><span>Escala el servicio web a 2 réplicas</span></div><div><code>docker stats --no-stream</code><span>CPU y memoria de los contenedores</span></div></div></section>
 
-<section class="lesson-block"><h3>Orquestación con Kubernetes</h3><p>Kubernetes administra contenedores en producción. Define <strong>Pods</strong> (instancias), <strong>Deployments</strong> (réplicas) y <strong>Services</strong> (acceso a red) mediante archivos YAML declarativos.</p>
-<div class="theory-table"><table><thead><tr><th>Recurso</th><th>Rol</th></tr></thead><tbody>
-<tr><td><strong>Pod</strong></td><td>Unidad mínima: uno o más contenedores con recursos compartidos</td></tr>
-<tr><td><strong>Deployment</strong></td><td>Define cuántas réplicas de un Pod deben estar corriendo</td></tr>
-<tr><td><strong>Service</strong></td><td>Expone un Deployment con una IP estable para comunicación interna o externa</td></tr>
-<tr><td><strong>HPA</strong></td><td>Horizontal Pod Autoscaler: escala réplicas automáticamente según carga</td></tr>
-</tbody></table></div>
+<section class="lesson-block"><h3>Orquestación con Kubernetes</h3><p>Kubernetes administra contenedores en producción mediante archivos YAML declarativos.</p>
+<p class="diagram-label">Diagrama · Recursos de Kubernetes</p><div class="hook-grid"><div><code>Pod</code><span>Unidad mínima: uno o más contenedores con recursos compartidos</span></div><div><code>Deployment</code><span>Cuántas réplicas de un Pod deben correr</span></div><div><code>Service</code><span>IP estable para comunicación interna o externa</span></div><div><code>HPA</code><span>Escala réplicas automáticamente según la carga</span></div></div>
 <pre><code># deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
@@ -1361,95 +1745,305 @@ spec:
           ports:
             - containerPort: 8000</code></pre></section>
 
-<section class="lesson-block"><h3>Seguridad, Monitoreo y Escalado</h3><p>En producción cada microservicio debe protegerse, publicar métricas y poder escalar horizontalmente según la demanda.</p>
-<div class="theory-table"><table><thead><tr><th>Área</th><th>Herramienta / Práctica</th><th>Propósito</th></tr></thead><tbody>
-<tr><td rowspan="4"><strong>Seguridad</strong></td><td>JWT Tokens</td><td>Autenticación sin estado entre servicios</td></tr>
-<tr><td>API Keys</td><td>Identificar al cliente que consume el servicio</td></tr>
-<tr><td>Rate limiting</td><td>Limitar peticiones por IP o usuario</td></tr>
-<tr><td>HTTPS / TLS</td><td>Cifrar comunicación entre servicios</td></tr>
-<tr><td rowspan="4"><strong>Monitoreo</strong></td><td>Prometheus</td><td>Recolección de métricas (CPU, latencia, errores)</td></tr>
-<tr><td>Grafana</td><td>Visualización de métricas en dashboards</td></tr>
-<tr><td>ELK Stack</td><td>Logs centralizados (Elasticsearch + Logstash + Kibana)</td></tr>
-<tr><td><code>/health</code> endpoint</td><td>Permite que Docker y K8s detecten si el servicio está vivo</td></tr>
-<tr><td rowspan="4"><strong>Escalado</strong></td><td>Horizontal</td><td>Más réplicas del mismo servicio</td></tr>
-<tr><td>Vertical</td><td>Más CPU/RAM al contenedor</td></tr>
-<tr><td>Auto-scaling (HPA)</td><td>K8s escala automáticamente según carga</td></tr>
-<tr><td>Load balancer</td><td>Distribuye el tráfico entre réplicas</td></tr>
-</tbody></table></div></section>
-`;
+<section class="lesson-block"><h3>Seguridad, monitoreo y escalado</h3><p>En producción cada microservicio debe protegerse, publicar métricas y poder escalar según la demanda.</p>
+<p class="diagram-label">Diagrama · Tres áreas de operación</p><div class="hook-cards">
+<div><b>Seguridad</b><span>JWT (autenticación sin estado) · API Keys (identificar al cliente) · rate limiting (por IP o usuario) · HTTPS/TLS entre servicios.</span></div>
+<div><b>Monitoreo</b><span>Prometheus (métricas) · Grafana (dashboards) · ELK (logs centralizados) · endpoint <code>/health</code> para Docker y K8s.</span></div>
+<div><b>Escalado</b><span>Horizontal (más réplicas) · vertical (más CPU/RAM) · auto-scaling con HPA · load balancer entre réplicas.</span></div></div></section>
+</div>`;
 
 weeks[13].labHtml = `<div class="week14-lab">
-<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 14 · INFORME</p><h3>Contenedorización de Aplicaciones Django con Docker</h3><p>Práctica individual de cinco pasos para contenerizar una API Django con Docker, Docker Compose, buenas prácticas de seguridad y despliegue local con escalado a dos réplicas.</p></section>
-
-<section class="lesson-block"><h3>Práctica 1 (individual): API Django en Docker + PostgreSQL</h3><p>Proyecto <code>product_service</code> con app <code>api</code> (modelo <code>Product</code>, <code>ProductSerializer</code>, <code>ProductViewSet</code> CRUD en <code>/api/products/</code>) contenedorizado con Dockerfile multi-stage, Docker Compose y PostgreSQL 15-alpine.</p>
-<ul>
-<li><strong>Paso 1 — Proyecto Django con API REST:</strong> modelo <code>Product</code> (nombre, precio, stock, categoría, fecha). La base de datos se elige por variables de entorno: PostgreSQL si existe <code>POSTGRES_DB</code>, SQLite para prueba local. 5 productos cargados con <code>loaddata</code>. API verificada con <code>runserver</code> antes de dockerizar.</li>
-<li><strong>Paso 2 — Dockerfile optimizado:</strong> build multi-stage (<code>builder</code> compila wheels, <code>runtime</code> solo los instala). Imagen base <code>python:3.11-slim</code>. Usuario sin privilegios <code>app</code> creado con <code>groupadd</code>/<code>useradd</code>. <code>HEALTHCHECK</code> con Python + <code>urllib</code> (la imagen slim no incluye <code>curl</code>). <code>CMD</code> levanta <code>gunicorn</code> con 2 workers y <code>--graceful-timeout 30</code>. Archivos estáticos servidos con <strong>WhiteNoise</strong> (solución a errores 404 en <code>/static/</code> con <code>DEBUG=False</code>).</li>
-<li><strong>Paso 3 — Docker Compose:</strong> dos servicios en red interna <code>backend</code>: <code>db</code> (<code>postgres:15-alpine</code>, healthcheck con <code>pg_isready</code>, sin puertos expuestos al host, volumen <code>pgdata</code>) y <code>web</code> (construida desde el Dockerfile, <code>DB_HOST=db</code>, puertos <code>8000-8001:8000</code>, <code>depends_on: condition: service_healthy</code>). Credenciales en <code>.env</code> excluido de Git; <code>.env.example</code> como plantilla.</li>
-<li><strong>Pasos 4 y 5 — Despliegue y validación:</strong> <code>docker compose up -d --build</code> → migraciones → <code>loaddata</code> → <code>docker compose ps</code> (ambos servicios <em>healthy</em>). Endpoint <code>/health/</code> ejecuta <code>SELECT 1</code>: responde 200 con <code>status: ok</code> y engine postgresql, o 503 si la BD está caída (verificado deteniendo e iniciando el servicio <code>db</code>). Escalado con <code>--scale web=2</code>: web-1 (8000) y web-2 (8001) atienden desde contenedores distintos con la misma BD. <code>docker stats</code>: web-1 ≈ 92 MiB, web-2 ≈ 89 MiB, db ≈ 41 MiB, CPU por debajo del 0,1 %.</li>
-</ul>
+<section class="lesson-block"><p class="eyebrow">PRÁCTICA SEMANA 14 · INFORME</p><h3>Contenedorización de aplicaciones Django con Docker</h3><p>Práctica individual de cinco pasos: contenerizar una API Django (<code>product_service</code>, app <code>api</code>) con Docker, Docker Compose, buenas prácticas de seguridad y despliegue local con escalado a dos réplicas, sobre PostgreSQL 15.</p>
 <div class="actions"><a class="lesson-repo" href="assets/semana14-docker-django-informe.pdf" target="_blank">Ver informe completo (PDF) ↗</a><a class="lesson-repo" target="_blank" rel="noopener" href="https://github.com/Jackeline-VS/lab14-docker-django">Consultar el código en GitHub ↗</a></div></section>
+
+<section class="lesson-block"><h3>Paso 1: Proyecto Django con API REST</h3><p>El modelo <code>Product</code> tiene nombre, precio, stock, categoría y fecha de creación; <code>ProductSerializer</code> valida que el precio sea mayor que 0 y <code>ProductViewSet</code> ofrece el CRUD en <code>/api/products/</code>. En settings.py la base de datos se elige por variables de entorno: PostgreSQL si existe <code>POSTGRES_DB</code>, SQLite solo para la prueba local. Se aplicaron las migraciones, se cargaron 5 productos con <code>loaddata</code> y se verificó la API con <code>runserver</code>.</p>
+${figW('semana14-fig01', 1, 'Estructura del proyecto en VS Code y servidor de desarrollo en ejecución.')}
+${figW('semana14-fig02', 2, 'GET /api/products/ responde HTTP 200 OK con los productos en JSON.')}</section>
+
+<section class="lesson-block"><h3>Paso 2: Dockerfile optimizado</h3><p>Dos etapas sobre <code>python:3.11-slim</code>: <code>builder</code> copia solo <code>requirements.txt</code> y compila las dependencias como wheels (un cambio en el código no repite la instalación); <code>runtime</code> instala los wheels, copia el código con <code>--chown=app:app</code> y corre como el usuario sin privilegios <code>app</code>. Expone el puerto 8000; el <code>HEALTHCHECK</code> consulta <code>/health/</code> con Python (la imagen slim no trae <code>curl</code>) y el <code>CMD</code> levanta gunicorn con 2 workers y <code>--graceful-timeout 30</code>. El <code>.dockerignore</code> excluye <code>venv/</code>, <code>__pycache__/</code>, <code>.git/</code>, <code>.env</code> y <code>db.sqlite3</code>.</p>
+${figW('semana14-fig03', 3, 'Etapas builder y runtime y creación del usuario no-root.')}
+${figW('semana14-fig04', 4, 'USER app, HEALTHCHECK y CMD con gunicorn.')}</section>
+
+<section class="lesson-block"><h3>Paso 3: Docker Compose</h3><p><code>docker-compose.yml</code> define dos servicios en la red interna <code>backend</code>. Las credenciales se leen de <code>.env</code> (fuera de Git); <code>.env.example</code> sirve de plantilla.</p>
+<div class="theory-table"><table><thead><tr><th>Servicio</th><th>Imagen</th><th>Configuración clave</th></tr></thead><tbody>
+<tr><td><code>db</code></td><td><code>postgres:15-alpine</code></td><td>Credenciales desde <code>.env</code>; volumen <code>pgdata</code>; sin puertos expuestos al host; healthcheck con <code>pg_isready</code></td></tr>
+<tr><td><code>web</code></td><td>Construida desde el Dockerfile</td><td><code>DB_HOST=db</code>; puertos <code>8000-8001:8000</code>; espera a <code>db</code> con <code>depends_on: condition: service_healthy</code></td></tr>
+</tbody></table></div>
+${figW('semana14-fig05', 5, 'docker-compose.yml con los servicios web y db.')}</section>
+
+<section class="lesson-block"><h3>Pasos 4 y 5: Health check, despliegue y validación</h3><p>El endpoint <code>/health/</code> ejecuta <code>SELECT 1</code>: responde 200 con <code>status: ok</code> si la BD responde y 503 si no, e informa motor, contenedor y tiempo de respuesta. Despliegue:</p>
+<pre><code>copy .env.example .env
+docker compose up -d --build
+docker compose exec web python manage.py migrate
+docker compose exec web python manage.py loaddata products
+docker compose ps
+docker compose up -d --scale web=2
+docker stats --no-stream
+docker compose logs web</code></pre>
+<div class="theory-table"><table><thead><tr><th>Validación</th><th>Resultado</th></tr></thead><tbody>
+<tr><td>Build y arranque</td><td>Imagen construida, volumen y red creados, <code>db</code> Healthy y <code>web</code> Started</td></tr>
+<tr><td><code>docker compose ps</code></td><td><code>db</code> y <code>web</code> healthy; la BD solo muestra <code>5432/tcp</code>, sin publicarse</td></tr>
+<tr><td><code>GET /health/</code> (8000)</td><td>200: status ok, database up, engine postgresql</td></tr>
+<tr><td><code>GET /api/products/</code></td><td>200 OK con los 5 productos leídos de PostgreSQL</td></tr>
+<tr><td>Escalado <code>--scale web=2</code></td><td>El puerto 8001 responde desde otro contenedor con la misma BD</td></tr>
+<tr><td><code>docker stats</code></td><td>web-1 92,3 MiB, web-2 89,0 MiB, db 41,0 MiB; CPU por debajo de 0,1 %</td></tr>
+</tbody></table></div>
+${figW('semana14-fig07', 7, 'docker compose up -d --build: imagen construida y servicios iniciados.')}
+${figW('semana14-fig08', 8, 'Migraciones, carga de datos y docker compose ps con ambos servicios healthy.')}
+${figW('semana14-fig09', 9, '/health/ en el puerto 8000 con la BD PostgreSQL activa.')}
+${figW('semana14-fig10', 10, 'GET /api/products/ desde el contenedor.')}
+${figW('semana14-fig11', 11, '/health/ en el puerto 8001, atendido por la segunda réplica.')}
+${figW('semana14-fig11b', '11b', 'Dockerfile con workers gthread y docker compose ps tras --scale web=2: web-1 (8000), web-2 (8001) y db, los tres healthy.')}
+${figW('semana14-fig12', 12, 'docker stats y docker compose logs web.')}
+<div class="notice"><b>Problema de estáticos.</b> En la primera prueba la interfaz navegable de DRF salió sin estilos y los logs mostraban 404 en <code>/static/</code>: con <code>DEBUG=False</code> gunicorn no sirve archivos estáticos. Se resolvió con WhiteNoise (middleware y <code>collectstatic</code> en el Dockerfile).</div>
+${figW('semana14-fig11e', '11e', 'Interfaz de DRF servida desde el contenedor con estilos, tras agregar WhiteNoise.')}
+${figW('semana14-fig12b', '12b', 'Logs finales con docker compose logs web --tail 25, tras aplicar WhiteNoise y workers gthread: los estáticos responden 200 y no hay errores ni timeouts.')}</section>
+
+<section class="lesson-block"><h3>Pruebas con cliente HTTP</h3><p>Las peticiones están en <code>api.http</code> del repositorio y se ejecutan con la extensión REST Client de VS Code (también se pueden importar en Postman); además se probó con <code>curl</code>.</p>
+${figW('semana14-fig11c', '11c', 'GET /api/products/ con curl: HTTP/1.1 200 OK servido por gunicorn, con cabeceras de seguridad (X-Frame-Options: DENY, X-Content-Type-Options: nosniff).')}
+${figW('semana14-fig11d', '11d', 'POST /api/products/ con curl: 201 Created; el nuevo producto se guarda en PostgreSQL con id 6.')}
+${figW('semana14-fig13', 13, 'GET /api/products/ desde REST Client: 200 OK con la lista de productos.')}
+${figW('semana14-fig14', 14, 'POST /api/products/ desde REST Client: 201 Created; la webcam se registra con id 7.')}
+${figW('semana14-fig15', 15, 'Validación del serializer: un producto con precio 0 se rechaza con 400 Bad Request y el mensaje «El precio debe ser mayor que 0.»')}</section>
+
+<section class="lesson-block"><h3>Prueba de fallo de la base de datos</h3><p>Para comprobar que el health check depende realmente de la BD se detuvo el servicio con <code>docker compose stop db</code>: <code>/health/</code> respondió 503 con <code>"database": "down"</code>. Al reiniciarlo con <code>docker compose start db</code> volvió a responder 200, sin reiniciar el contenedor web.</p>
+${figW('semana14-fig16', 16, '/health/ responde 503 cuando PostgreSQL está detenido.')}
+${figW('semana14-fig17', 17, 'Tras docker compose start db, /health/ vuelve a responder 200 OK con "database": "up".')}</section>
+
+<section class="lesson-block"><h3>Repositorio, decisiones técnicas y problemas</h3><p>El código está en la rama <code>main</code>; el <code>.gitignore</code> excluye <code>.env</code>, <code>venv/</code>, <code>__pycache__/</code>, <code>db.sqlite3</code> y <code>staticfiles/</code>. El README incluye instalación, despliegue, diagrama de arquitectura, endpoints y decisiones técnicas.</p>
+${figW('semana14-fig06', 6, 'Primer git push a GitHub (27 objetos, rama main).')}
+${figW('semana14-fig06b', '6b', 'Historial de commits en GitHub: Paso 1 (proyecto Django con DRF), workers gthread y validación de endpoints, y WhiteNoise para estáticos.')}
+<div class="theory-table"><table><thead><tr><th>Decisión</th><th>Motivo</th></tr></thead><tbody>
+<tr><td>Multi-stage build</td><td>La imagen final no lleva herramientas de compilación ni cachés de pip</td></tr>
+<tr><td><code>python:3.11-slim</code></td><td>Menor tamaño y menor superficie de ataque</td></tr>
+<tr><td>Usuario no-root <code>app</code></td><td>Si el proceso es comprometido, no tiene privilegios de root</td></tr>
+<tr><td><code>requirements.txt</code> antes del código</td><td>Aprovecha la caché de capas de Docker</td></tr>
+<tr><td>gunicorn en lugar de <code>runserver</code></td><td>Servidor WSGI apto para producción, con apagado ordenado</td></tr>
+<tr><td>Credenciales en <code>.env</code></td><td>No quedan contraseñas en el código ni en el repositorio</td></tr>
+<tr><td>BD sin puerto expuesto · volumen <code>pgdata</code></td><td>PostgreSQL solo accesible desde la red <code>backend</code>; los datos persisten</td></tr>
+<tr><td>Healthchecks · puertos 8000-8001</td><td><code>web</code> arranca cuando la BD está lista; permite 2 réplicas sin conflicto de puertos</td></tr>
+</tbody></table></div>
+<div class="theory-table"><table><thead><tr><th>Problema</th><th>Solución</th></tr></thead><tbody>
+<tr><td>Docker Desktop desde Microsoft Store falló (0x00000001)</td><td>Instalación con <code>winget install Docker.DockerDesktop</code></td></tr>
+<tr><td>«WSL not installed»</td><td><code>wsl --install --no-distribution</code> y reinicio</td></tr>
+<tr><td><code>pip install</code> no encontraba <code>requirements.txt</code></td><td>Abrir la carpeta interna que contiene <code>manage.py</code> (carpeta doble al descomprimir)</td></tr>
+<tr><td>Django no conectaba con <code>localhost</code></td><td>En Compose cada servicio se resuelve por su nombre: <code>DB_HOST=db</code></td></tr>
+<tr><td><code>web</code> arrancaba antes que PostgreSQL</td><td>Healthcheck <code>pg_isready</code> y <code>depends_on: service_healthy</code></td></tr>
+<tr><td><code>--scale web=2</code> chocaba con el puerto 8000</td><td>Rango <code>8000-8001:8000</code></td></tr>
+<tr><td>El <code>HEALTHCHECK</code> con <code>curl</code> no funciona</td><td>La imagen slim no incluye curl; se usó Python con <code>urllib</code></td></tr>
+<tr><td><code>WORKER TIMEOUT</code> en los logs de web-2</td><td>Chrome abre una conexión de precarga sin petición y el worker síncrono la corta a los 30 s; se usaron workers <code>gthread</code></td></tr>
+</tbody></table></div>
+<div class="notice"><b>Conclusión.</b> El multi-stage build y el usuario no-root dan una imagen más ligera y segura; los healthchecks ordenan el arranque y detectan caídas; el escalado a 2 réplicas funcionó con cerca de 90 MiB por réplica y la misma base de datos. Separar servicios independientes en una red interna es la base de la arquitectura de microservicios de la práctica grupal.</div></section>
 </div>`;
 
 weeks[13].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>Esta semana pasé del concepto de API a entender cómo una aplicación real se fragmenta en servicios autónomos. La diferencia más clara entre monolito y microservicios no es técnica sino organizacional: cada servicio puede ser mantenido, desplegado y escalado por un equipo diferente.</p><h3>¿Cómo lo aprendí?</h3><p>Construir el docker-compose.yml con varios servicios conectados fue lo más revelador. Ver que un cambio en el Order Service no requiere reiniciar el Auth Service hizo tangible la ventaja del aislamiento.</p>`;
 weeks[13].reflectionConfirmed = true;
 
 // Semana 15: Exposición del Proyecto de Investigación.
-weeks[14].theory = `
-<section class="lesson-block"><h3>Exposición del Proyecto de Investigación</h3><p>Esta semana estuvo dedicada íntegramente a la presentación del proyecto de investigación del ciclo. No se introdujeron temas técnicos nuevos; el foco estuvo en tres dimensiones complementarias al desarrollo técnico:</p>
-<ul>
-<li><strong>Comunicación de resultados:</strong> exposición clara y estructurada de los objetivos, metodología, hallazgos y conclusiones del proyecto ante el docente y los compañeros.</li>
-<li><strong>Trabajo colaborativo:</strong> integración del aporte individual en el producto grupal, coordinación del equipo y sustentación conjunta de las decisiones técnicas tomadas durante el desarrollo.</li>
-<li><strong>Impacto social del proyecto:</strong> reflexión sobre el valor que la solución desarrollada aporta al contexto real para el que fue diseñada, y sobre cómo las competencias adquiridas en el ciclo se materializan en un producto funcional.</li>
-</ul>
-<p>La semana marca el cierre de la Unidad II (Desarrollo Web Fullstack) y conecta directamente con la evaluación final de la semana 16.</p></section>
-`;
+weeks[14].theory = `<div class="hooks-theory">
+<section class="lesson-block"><h3>Exposición del proyecto de investigación y responsabilidad social universitaria (RSU)</h3><p>La semana 15 se dedicó a la <strong>exposición del proyecto de investigación</strong>. No se introdujeron temas técnicos nuevos: el foco fue comunicar resultados, sustentar en equipo y reflexionar sobre el valor social de la solución. Cierra la Unidad II (Desarrollo Web Fullstack) y prepara la revisión de la semana 16.</p>
+<p class="diagram-label">Diagrama · Tres dimensiones de la exposición</p><div class="hook-cards">
+<div><b>Comunicación de resultados</b><span>Objetivos, metodología, hallazgos y conclusiones expuestos con claridad ante docente y compañeros.</span></div>
+<div><b>Trabajo colaborativo</b><span>Aporte individual integrado en el producto grupal; sustentación conjunta de las decisiones técnicas.</span></div>
+<div><b>Impacto social (RSU)</b><span>Valor que la solución aporta al contexto real para el que fue diseñada.</span></div></div></section>
+
+<section class="lesson-block"><h3>De un problema real a una solución web</h3><p>El proyecto partió de un problema local verificable y siguió el ciclo completo del curso.</p>
+<p class="diagram-label">Diagrama · Ruta del proyecto</p><div class="hook-flow"><span>Caso real<br>clínica en Huancayo</span><i>→</i><span>Requerimientos<br>14 RF · 7 RNF</span><i>→</i><span>Diseño<br>modelo y API REST</span><i>→</i><span>Implementación<br>Django + DRF</span><i>→</i><span>Pruebas<br>23 automatizadas</span><i>→</i><span>Exposición en vivo</span></div>
+<div class="notice"><b>Criterio de la evaluación en vivo.</b> Registrar una consulta clínica, programar la siguiente vacuna y visualizarla en el calendario de alertas, en 10 minutos.</div></section>
+
+<section class="lesson-block"><h3>Conceptos del curso que sustentan el proyecto</h3>
+<p class="diagram-label">Diagrama · Del curso al proyecto</p><div class="hook-grid">
+<div><code>Modelos y ORM</code><span>Nueve entidades con validadores (DNI, celular, fechas)</span></div>
+<div><code>Serializadores DRF</code><span>Validan la entrada y definen el JSON; consulta y recetas anidadas</span></div>
+<div><code>ViewSets y routers</code><span>CRUD por recurso y acciones personalizadas (aplicar, historial, agenda)</span></div>
+<div><code>Autenticación y CSRF</code><span>Sesión + token; IsAuthenticated por defecto; token CSRF en el cliente</span></div>
+<div><code>Throttling</code><span>Cartilla pública limitada a 20 consultas por minuto</span></div>
+<div><code>Admin de Django</code><span>Catálogo de vacunas y acción masiva «marcar como aplicadas»</span></div></div></section>
+
+<section class="lesson-block"><h3>Tecnología con propósito social</h3><p>La RSU conecta lo aprendido con una necesidad concreta: ayudar a los propietarios a conservar la cartilla de sus mascotas y a las clínicas a no perder refuerzos. Eso también implica proteger los datos personales (Ley N.° 29733) y distinguir los datos verificados de los supuestos del equipo.</p>
+<div class="notice"><b>Idea clave.</b> Una buena solución no depende solo del código: depende de entender bien al usuario final y de comunicar el trabajo de forma clara.</div></section>
+</div>`;
 
 weeks[14].labHtml = `<div class="week15-lab">
 <section class="lesson-block"><p class="eyebrow">CASO-15 · PRÁCTICA GRUPAL SEMANA 15</p><h3>VetCard Huancayo · Historia clínica veterinaria digital y recordatorio de vacunas</h3>
-<p>El proyecto final del ciclo tomó como caso de estudio la <strong>Clínica Veterinaria Suricat's</strong> (Jr. Moquegua 650, Huancayo), una clínica real que coordinaba sus historiales y recordatorios de vacunas solo por teléfono y WhatsApp. La solución construida, <strong>VetCard Huancayo</strong>, digitaliza la historia clínica de cada mascota y automatiza los recordatorios de refuerzos.</p>
-<h3>Equipo</h3>
-<ul>
-<li>Chahuayo Martinez, Juan Carlos — modelos, migraciones, serializadores, vistas y endpoints de la API; pruebas automatizadas.</li>
-<li>Vivanco Solano, Jackeline — plantillas y JavaScript del frontend; calendario y cartilla pública; datos de demostración; redacción del caso de estudio.</li>
-</ul>
-<h3>Arquitectura y tecnología</h3>
-<div class="theory-table"><table><thead><tr><th>Capa</th><th>Tecnología</th><th>Función</th></tr></thead><tbody>
-<tr><td>Backend</td><td>Django 5.2 LTS + Django REST Framework 3.16</td><td>ORM, administración, API REST (8 ViewSets, 13 endpoints principales)</td></tr>
-<tr><td>Base de datos</td><td>SQLite (desarrollo) / PostgreSQL (producción)</td><td>Persistencia de las 9 entidades del modelo</td></tr>
-<tr><td>Frontend</td><td>HTML + CSS + JavaScript (Fetch API, sin CDN)</td><td>Panel de alertas, ficha integral, calendario, agenda, cartilla pública</td></tr>
+<p>Caso de estudio: <strong>Clínica Veterinaria Suricat's</strong> (Jr. Moquegua 650, Huancayo), que coordina historiales y recordatorios solo por teléfono y WhatsApp y declara más de 1500 mascotas atendidas. La clínica no participó: lo que no es público se modeló como supuesto del equipo y los datos de prueba son ficticios.</p>
+<div class="actions"><a class="primary" href="assets/semana15-vetcard-informe.pdf" target="_blank" rel="noopener">Abrir informe final PDF ↗</a><a class="lesson-repo" href="assets/semana15-vetcard-presentacion.pdf" target="_blank" rel="noopener">Ver presentación PDF ↗</a></div></section>
+
+<section class="lesson-block"><h3>Equipo y presentación</h3>
+<div class="theory-table"><table><thead><tr><th>Integrante</th><th>Responsabilidades</th></tr></thead><tbody>
+<tr><td>Chahuayo Martinez, Juan Carlos</td><td>Modelos, migraciones, serializadores, vistas y endpoints de la API; pruebas automatizadas; repositorio en GitHub</td></tr>
+<tr><td>Vivanco Solano, Jackeline</td><td>Plantillas y JavaScript del frontend; calendario y cartilla pública; datos de demostración; redacción del caso de estudio</td></tr>
 </tbody></table></div>
-<h3>Modelo de datos — 9 entidades</h3>
-<p>El diseño central gira en torno a <code>AplicacionVacuna</code>: una sola tabla funciona como recordatorio (estado <em>programada</em>) e historial (estado <em>aplicada</em>), y alimenta simultáneamente la ficha, la cartilla, las alertas y el calendario.</p>
-<div class="theory-table"><table><thead><tr><th>Entidad</th><th>Descripción</th></tr></thead><tbody>
-<tr><td>Propietario</td><td>Nombre, DNI (8 dígitos), celular, dirección.</td></tr>
-<tr><td>Mascota</td><td>Especie, raza, peso, alergias; código de cartilla VC-AAAA-NNNN generado automáticamente.</td></tr>
-<tr><td>Veterinario</td><td>CMVP, especialidad, usuario Django opcional.</td></tr>
-<tr><td>Consulta + Receta</td><td>Signos vitales, diagnóstico, tratamiento y medicamentos en una sola transacción atómica.</td></tr>
-<tr><td>Vacuna</td><td>Catálogo por especie con intervalo de refuerzo configurable.</td></tr>
-<tr><td>AplicacionVacuna</td><td>Dosis concreta: programada → aplicada (con lote) → genera refuerzo automático.</td></tr>
-<tr><td>Desparasitacion</td><td>Tipo, producto y fecha de próxima aplicación.</td></tr>
-<tr><td>Cita</td><td>Agenda por veterinario; valida cruces de horario.</td></tr>
+<p>La exposición grupal (6 de diciembre de 2026) siguió el guion de 10 minutos: problema y clínica del caso, tablero, nueva consulta con receta, programar vacuna, calendario, cartilla del propietario y cierre con la API.</p></section>
+
+<section class="lesson-block"><h3>Problemática y requerimientos</h3>
+<p class="diagram-label">Diagrama · Problema por actor</p><div class="hook-cards">
+<div><b>Propietario</b><span>Pierde la cartilla física, no sabe cuándo toca la próxima dosis y no puede presentar el historial en otra clínica.</span></div>
+<div><b>Clínica</b><span>Historia dispersa, sin lista diaria de refuerzos vencidos y agenda sin control de cruces.</span></div>
+<div><b>Salud pública</b><span>Los refuerzos omitidos reducen la protección frente a parvovirus, moquillo y rabia.</span></div></div>
+<p>Se definieron 14 requerimientos funcionales (RF01–RF14) y 7 no funcionales: seguridad, privacidad, integridad, usabilidad, rendimiento, mantenibilidad y portabilidad.</p>
+<div class="theory-table"><table><thead><tr><th>Supuesto</th><th>Detalle</th></tr></thead><tbody>
+<tr><td>S2</td><td>Atienden dos médicos veterinarios con agendas independientes (datos ficticios)</td></tr>
+<tr><td>S3</td><td>Intervalos de refuerzo de demostración: 21 días en la serie de cachorro y 365 en el resto (configurables)</td></tr>
+<tr><td>S4</td><td>Una dosis pasa a «próxima» cuando faltan 7 días o menos (<code>DIAS_ALERTA_PROXIMA</code>)</td></tr>
+</tbody></table></div></section>
+
+<section class="lesson-block"><h3>Diseño de la solución</h3>
+<p class="diagram-label">Diagrama · Arquitectura en capas</p><div class="hook-flow"><span>Navegador<br>fetch + sesión</span><i>→</i><span>URLs</span><i>→</i><span>ViewSets</span><i>→</i><span>Serializadores</span><i>→</i><span>ORM / SQLite</span></div>
+${figW('semana15-fig01', 1, 'Arquitectura de VetCard Huancayo.')}
+<p>El modelo gira en torno a <code>Mascota</code>. <code>AplicacionVacuna</code> es una dosis concreta: mientras está «programada» funciona como recordatorio y, al aplicarse, se vuelve historial y genera la siguiente; así una sola tabla sirve a la ficha, la cartilla, las alertas y el calendario.</p>
+${figW('semana15-fig02', 2, 'Modelo entidad-relación del sistema.')}
+<div class="theory-table"><table><thead><tr><th>Regla de negocio</th><th>Implementación</th></tr></thead><tbody>
+<tr><td>Estado de alerta: vencida, próxima (≤ 7 días) o programada</td><td><code>estado_alerta()</code> en models.py</td></tr>
+<tr><td>Refuerzo automático: fecha aplicada + intervalo de la vacuna</td><td><code>AplicacionVacuna.aplicar()</code></td></tr>
+<tr><td>Vacuna acorde a la especie de la mascota</td><td><code>AplicacionVacunaSerializer.validate()</code></td></tr>
+<tr><td>Sin cruces de agenda por veterinario</td><td><code>Cita.clean()</code> invocado desde la API</td></tr>
+<tr><td>El peso de la consulta actualiza la ficha</td><td><code>ConsultaSerializer.create()</code></td></tr>
+<tr><td>Código de cartilla VC-AAAA-NNNN</td><td><code>Mascota.save()</code></td></tr>
+<tr><td>Cartilla pública sin diagnósticos ni contacto</td><td><code>CartillaPublicaSerializer</code></td></tr>
 </tbody></table></div>
-<h3>Funciones principales implementadas</h3>
+<div class="theory-table"><table><thead><tr><th>Método</th><th>Ruta</th><th>Descripción</th></tr></thead><tbody>
+<tr><td>GET, POST</td><td><code>/api/mascotas/?search=</code></td><td>Lista y registra mascotas; busca por nombre, código, DNI o apellido</td></tr>
+<tr><td>GET</td><td><code>/api/mascotas/{id}/historial/</code></td><td>Ficha integral con consultas, recetas, vacunas y desparasitaciones</td></tr>
+<tr><td>POST</td><td><code>/api/consultas/</code></td><td>Registra una consulta con recetas anidadas</td></tr>
+<tr><td>POST</td><td><code>/api/aplicaciones/</code></td><td>Programa una vacuna</td></tr>
+<tr><td>POST</td><td><code>/api/aplicaciones/{id}/aplicar/</code></td><td>Marca la dosis como aplicada y devuelve el refuerzo generado</td></tr>
+<tr><td>GET</td><td><code>/api/alertas/?dias=30</code></td><td>Refuerzos pendientes con resumen por estado</td></tr>
+<tr><td>GET</td><td><code>/api/calendario/?desde=&amp;hasta=</code></td><td>Eventos de vacunas, desparasitaciones y citas</td></tr>
+<tr><td>GET, POST</td><td><code>/api/citas/</code></td><td>Agenda; rechaza cruces de horario</td></tr>
+<tr><td>GET</td><td><code>/api/cartilla/{codigo}/?dni=</code></td><td>Cartilla digital pública (sin autenticación)</td></tr>
+</tbody></table></div>
+<div class="notice"><b>Herramientas.</b> Python 3.11+, Django 5.2 LTS, Django REST Framework 3.16, SQLite en desarrollo, HTML/CSS/JavaScript sin frameworks ni CDN, VS Code, Git y GitHub (rama main).</div></section>
+
+<section class="lesson-block"><h3>Guía de implementación (11 pasos)</h3>
+<p class="diagram-label">Diagrama · De cero a la entrega</p><div class="hook-grid">
+<div><code>Paso 1</code><span>Entorno virtual, dependencias, proyecto <code>config</code> y app <code>clinica</code></span></div>
+<div><code>Paso 2</code><span>settings.py: zona horaria de Lima, DRF con sesión y token, IsAuthenticated, throttle 20/min</span></div>
+<div><code>Paso 3</code><span>Nueve modelos con validadores; <code>estado_alerta()</code>, <code>aplicar()</code> y <code>Cita.clean()</code></span></div>
+<div><code>Paso 4</code><span>Migraciones y admin con filtros, recetas en línea y acción masiva</span></div>
+<div><code>Paso 5</code><span>Serializadores; consulta con recetas anidadas en transacción</span></div>
+<div><code>Paso 6</code><span>ViewSets, acciones <code>@action</code> y vistas <code>@api_view</code> (alertas, calendario, resumen)</span></div>
+<div><code>Paso 7</code><span>DefaultRouter y rutas manuales de vistas y páginas</span></div>
+<div><code>Paso 8</code><span>Comando <code>cargar_demo</code> con fechas relativas al día de ejecución</span></div>
+<div><code>Paso 9</code><span>Plantillas Django + JavaScript (<code>api.js</code> con CSRF, <code>ui.js</code> con modales y toasts)</span></div>
+<div><code>Paso 10</code><span>23 pruebas con <code>python manage.py test clinica</code></span></div>
+<div><code>Paso 11</code><span>runserver, Git y GitHub (<code>.env.example</code>, .gitignore)</span></div></div>
+<pre><code>python -m venv venv
+venv\\Scripts\\activate
+pip install "Django&gt;=5.2,&lt;5.3" "djangorestframework&gt;=3.16" "segno&gt;=1.6"
+django-admin startproject config .
+python manage.py startapp clinica
+python manage.py makemigrations clinica
+python manage.py migrate
+python manage.py cargar_demo --reset
+python manage.py runserver</code></pre>
+<pre><code>def estado_alerta(fecha):
+    hoy = timezone.localdate()
+    if fecha &lt; hoy:
+        return "vencida"
+    if fecha &lt;= hoy + timedelta(days=settings.DIAS_ALERTA_PROXIMA):
+        return "proxima"
+    return "programada"
+
+def aplicar(self, fecha=None, lote="", veterinario=None):
+    self.estado = self.Estado.APLICADA
+    self.fecha_aplicada = fecha or timezone.localdate()
+    self.save()
+    if self.vacuna.intervalo_refuerzo_dias:
+        AplicacionVacuna.objects.create(
+            mascota=self.mascota, vacuna=self.vacuna,
+            fecha_programada=self.fecha_aplicada
+                + timedelta(days=self.vacuna.intervalo_refuerzo_dias),
+            observaciones="Refuerzo generado automáticamente")</code></pre></section>
+
+<section class="lesson-block"><h3>Resultados 1: acceso, panel y pacientes</h3><p>El personal ingresa con usuario y contraseña. El panel muestra cuatro indicadores, la tabla de refuerzos por atender con filtros, el aviso por WhatsApp y la exportación a Excel, además de las citas del día y el porcentaje de pacientes sin dosis vencidas.</p>
+${figW('semana15-fig03', 3, 'Inicio de sesión del personal de la clínica.')}
+${figW('semana15-fig04', 4, 'Panel con indicadores, refuerzos por atender, citas del día y cobertura de vacunación.')}
+<p>El listado se filtra por especie y texto; el buscador global se abre con la tecla «/» y sugiere pacientes mientras se escribe. Al registrar un paciente, los errores aparecen debajo de cada campo.</p>
+${figW('semana15-fig05', 5, 'Listado de pacientes con filtro por especie y estado de vacunación.')}
+${figW('semana15-fig06', 6, 'Buscador global con sugerencias de pacientes.')}
+${figW('semana15-fig07', 7, 'Registro de un nuevo paciente con validación por campo (DNI incompleto).')}</section>
+
+<section class="lesson-block"><h3>Resultados 2: ficha, consulta y vacunas</h3><p>La ficha reúne los datos de la mascota, el código QR de su cartilla, la línea de tiempo de consultas con recetas, el gráfico de peso, los próximos refuerzos y los datos del propietario con accesos a WhatsApp y llamada.</p>
+${figW('semana15-fig08', 8, 'Ficha integral con línea de tiempo de consultas, código QR y gráfico de peso.')}
+<p>«Nueva consulta» abre un formulario con signos vitales, diagnóstico, tratamiento y una receta de uno o más medicamentos; «Programar vacuna» lista solo las vacunas de la especie del paciente.</p>
+${figW('semana15-fig09', 9, 'Formulario de registro de consulta clínica con receta.')}
+${figW('semana15-fig10', 10, 'Programación de la siguiente vacuna.')}
+<p>Para registrar la dosis se usa un formulario propio con fecha, lote y veterinario que anticipa el siguiente refuerzo; las dosis programadas pueden cancelarse tras una confirmación.</p>
+${figW('semana15-fig11', 11, 'Formulario para registrar la dosis aplicada con lote y veterinario.')}
+${figW('semana15-fig12', 12, 'Dosis registrada y siguiente refuerzo programado automáticamente.')}
+${figW('semana15-fig13', 13, 'Confirmación propia antes de cancelar una dosis programada.')}
+<div class="notice"><b>Sin ventanas del navegador.</b> Formularios, avisos y confirmaciones son componentes propios (modales, toasts y confirmaciones con promesa), no <code>alert()</code>, <code>prompt()</code> ni <code>confirm()</code>.</div></section>
+
+<section class="lesson-block"><h3>Resultados 3: receta, calendario y agenda</h3><p>Cada consulta genera una receta imprimible con datos del paciente, diagnóstico, medicamentos y línea de firma. El calendario mensual colorea los eventos: rojo vencidas, ámbar próximas, azul programadas, verde aplicadas y morado citas.</p>
+${figW('semana15-fig14', 14, 'Receta imprimible generada desde la consulta.')}
+${figW('semana15-fig15', 15, 'Calendario mensual con el detalle del día seleccionado.')}
+<p>La agenda muestra las citas del día por veterinario; si una cita se superpone con otra, la API la rechaza y el mensaje aparece en una notificación. Las citas pueden marcarse como atendidas o canceladas con confirmación previa.</p>
+${figW('semana15-fig16', 16, 'Rechazo de una cita que se cruza con otra del mismo veterinario.')}
+${figW('semana15-fig17', 17, 'Confirmación para marcar una cita como atendida.')}</section>
+
+<section class="lesson-block"><h3>Resultados 4: cartilla pública, API y pruebas</h3><p>El propietario ingresa el código de cartilla y su DNI (o escanea el QR) y ve vacunas, desparasitaciones y dosis pendientes. Si el DNI no corresponde, no se muestra ningún dato.</p>
+${figW('semana15-fig18', 18, 'Cartilla digital de vacunación consultada por el propietario.')}
+${figW('semana15-fig19', 19, 'Consulta de cartilla rechazada por DNI incorrecto.')}
+<p>La API navegable de DRF permite probar los endpoints desde el navegador y el panel de administración mantiene el catálogo de vacunas y las acciones masivas.</p>
+${figW('semana15-fig20', 20, 'Respuesta del endpoint /api/alertas/ en la API navegable.')}
+${figW('semana15-fig21', 21, 'Panel de administración de aplicaciones de vacunas.')}
+<div class="theory-table"><table><thead><tr><th>Grupo</th><th>N.°</th><th>Qué verifica</th></tr></thead><tbody>
+<tr><td>Seguridad</td><td>2</td><td>La API exige autenticación; las páginas redirigen al inicio de sesión</td></tr>
+<tr><td>Mascotas</td><td>4</td><td>Código autogenerado; rechazo de nacimiento futuro y DNI inválido; búsqueda por DNI</td></tr>
+<tr><td>Consultas</td><td>3</td><td>Registro con receta y peso; temperatura fuera de rango sin guardado parcial; historial</td></tr>
+<tr><td>Vacunas</td><td>4</td><td>Programación en alertas y calendario; rechazo por especie; estados; refuerzo automático</td></tr>
+<tr><td>Agenda</td><td>2</td><td>Rechazo de cruces; agenda del día</td></tr>
+<tr><td>Cartilla</td><td>2</td><td>Acceso con DNI correcto sin datos sensibles; rechazo con DNI incorrecto</td></tr>
+<tr><td>Complementarias</td><td>6</td><td>CSV, QR, receta con sesión, cancelación, filtro de citas y carga de páginas</td></tr>
+</tbody></table></div>
+${figW('semana15-fig22', 22, 'Ejecución de las 23 pruebas automatizadas: todas finalizaron correctamente.')}</section>
+
+<section class="lesson-block"><h3>Guion de la evaluación en vivo (10 minutos)</h3>
+<div class="theory-table"><table><thead><tr><th>Tiempo</th><th>Acción en pantalla</th></tr></thead><tbody>
+<tr><td>0:00–1:00</td><td>Portada: problema y clínica del caso</td></tr>
+<tr><td>1:00–2:00</td><td>Iniciar sesión y mostrar el tablero</td></tr>
+<tr><td>2:00–4:30</td><td>Pacientes → «Nueva consulta» con receta → Guardar</td></tr>
+<tr><td>4:30–6:00</td><td>«Programar vacuna»: elegir vacuna y fecha</td></tr>
+<tr><td>6:00–7:30</td><td>Calendario: la vacuna aparece en ámbar; detalle del día</td></tr>
+<tr><td>7:30–8:30</td><td>Cartilla pública con código y DNI (o QR)</td></tr>
+<tr><td>8:30–9:30</td><td>Aplicar una dosis vencida (lote y refuerzo automático) y botón WhatsApp</td></tr>
+<tr><td>9:30–10:00</td><td>Cierre: beneficios, mejoras futuras y preguntas</td></tr>
+</tbody></table></div>
+<div class="notice"><b>Antes de exponer.</b> Ejecutar <code>cargar_demo --reset</code> el mismo día, iniciar el servidor, dejar abiertas la pestaña del tablero y la cartilla en ventana privada, usar zoom al 110 %, tener capturas o un video de respaldo y ensayar dos veces con cronómetro.</div></section>
+
+<section class="lesson-block"><h3>Conclusiones y trabajo futuro</h3>
 <ul>
-<li><strong>Alertas de refuerzos:</strong> tablero y calendario con colores por estado — vencida (rojo), próxima ≤ 7 días (ámbar), programada (azul).</li>
-<li><strong>Refuerzo automático:</strong> al aplicar una dosis se crea la siguiente (<code>fecha_aplicada + intervalo</code>).</li>
-<li><strong>Validaciones:</strong> vacuna por especie, temperatura 35–43 °C, DNI de 8 dígitos, sin cruces de agenda.</li>
-<li><strong>Cartilla digital pública:</strong> el propietario consulta su historial con código y DNI, sin crear cuenta, sin exponer datos sensibles (Ley N.° 29733).</li>
-<li><strong>Exportación CSV, código QR y receta imprimible.</strong></li>
-<li><strong>Recordatorio WhatsApp:</strong> enlace pre-llenado desde el tablero de alertas.</li>
-<li><strong>23 pruebas automatizadas</strong> (seguridad, mascotas, consultas, vacunas, agenda, cartilla, funciones complementarias).</li>
+<li>La información pública de la clínica permitió fundamentar el caso en una realidad local: su oferta de vacunación, su volumen de pacientes y la ausencia de seguimiento digital.</li>
+<li>Modelar cada dosis como <code>AplicacionVacuna</code> hizo que una sola tabla sirviera de historial, recordatorio y fuente del calendario, la cartilla y las alertas.</li>
+<li>Django REST Framework dio una API coherente con poco código: ViewSets y router para el CRUD, serializadores para las validaciones y acciones para la lógica de negocio.</li>
+<li>La cartilla pública con código y DNI, limitación de solicitudes y campos mínimos equilibra comodidad y protección de datos (Ley N.° 29733).</li>
+<li>Las 23 pruebas y los datos con fechas relativas hacen reproducible el flujo de la evaluación.</li>
 </ul>
-<h3>Presentación del proyecto (6 de diciembre de 2026)</h3>
-<p>La exposición grupal siguió el guion de demostración en vivo: registrar una consulta clínica, programar la siguiente vacuna y visualizarla en el calendario de alertas, demostrando el flujo completo del sistema ante el docente.</p>
-<div class="actions">
-<a class="primary" href="assets/semana15-vetcard-informe.pdf" target="_blank" rel="noopener">Abrir informe final PDF ↗</a>
-<a class="lesson-repo" href="assets/semana15-vetcard-presentacion.pdf" target="_blank" rel="noopener">Ver presentación PDF ↗</a>
-</div>
-</section>
+<div class="notice"><b>Trabajo futuro.</b> Enviar recordatorios automáticos con WhatsApp Business o SMS mediante una tarea diaria sobre <code>/api/alertas/</code>; imprimir el QR en un carné; desplegar con PostgreSQL, HTTPS y <code>DEBUG=False</code>; definir roles (veterinario, recepción) con auditoría; y validar el prototipo con personal de una clínica real.</div></section>
 </div>`;
 
 weeks[14].reflectionHtml = `<h3>¿Qué aprendí?</h3><p>El desarrollo del CASO-15 "VetCard Huancayo" nos permitió aplicar de forma práctica lo aprendido durante el curso de Desarrollo de Aplicaciones Web, llevando un problema cotidiano y real —la pérdida de cartillas físicas de vacunación y la falta de seguimiento de refuerzos en clínicas veterinarias— a una solución tecnológica concreta: una historia clínica digital con recordatorios automáticos.</p><h3>¿Cómo lo aprendí?</h3><p>Mi aporte dentro del equipo se centró en la interfaz de usuario: la plantilla base, el panel de alertas, la ficha integral de pacientes, el calendario, la cartilla pública y la carga de datos de demostración. Coordiné la integración de mi parte con el backend desarrollado por mi compañero mediante Git, trabajando con ramas separadas y un historial de commits ordenado que documentara el progreso de cada uno. Esto reforzó no solo mis conocimientos técnicos en Django y consumo de APIs REST, sino también la importancia de un buen control de versiones y de la comunicación constante en un trabajo en equipo.</p><p>En conjunto, el proyecto nos deja claro que una buena solución no depende solo del código, sino también de entender bien el problema del usuario final —en este caso, dueños de mascotas y personal veterinario— y de comunicar ese trabajo de forma clara y concreta.</p>`;
 weeks[14].reflectionConfirmed = true;
 
+
+weeks[7].theory = `
+<div class="hooks-theory">
+<section class="lesson-block">
+<p class="eyebrow">Semana 8</p>
+<h3>Consolidado y Retroalimentación</h3>
+<p>Esta semana no se introdujeron temas nuevos. Se dedicó a la revisión de la evaluación de logro, la retroalimentación de resultados y el reforzamiento de los conceptos vistos en las semanas anteriores.</p>
+<p class="diagram-label">Diagrama · Ciclo de consolidación</p>
+<div class="hook-flow"><span>Evaluación de logro</span><i>→</i><span>Retroalimentación</span><i>→</i><span>Identificar puntos débiles</span><i>→</i><span>Reforzamiento</span></div>
+</section>
+<section class="lesson-block">
+<h3>Qué se trabajó</h3>
+<div class="hook-cards">
+<div><strong>Revisión</strong><span>Resultados de la evaluación de logro de las semanas 1 a 7.</span></div>
+<div><strong>Retroalimentación</strong><span>Correcciones y observaciones del docente sobre cada tema.</span></div>
+<div><strong>Reforzamiento</strong><span>Repaso de HTML, CSS, JavaScript y diseño responsive antes de la segunda mitad.</span></div>
+</div>
+<div class="notice"><strong>Semana de pausa:</strong> no hay laboratorio nuevo; sirve de puente hacia la segunda mitad del curso (servidores, Python, bases de datos y arquitectura).</div>
+</section>
+</div>
+`;
